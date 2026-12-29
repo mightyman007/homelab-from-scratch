@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOPIC, Explained with Pictures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark);
+  }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 620px; }
+  section.card {
+    background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px;
+    margin: 28px 0; border: 3px solid #1e293b;
+    box-shadow: 0 10px 30px #1e293b14, 0 2px 0 #1e293b0a;
+  }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; font-family: 'Fredoka', sans-serif;
+    font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81;
+  }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  /* step cards */
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 190px; max-width: 220px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; }
+  .step:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; transition: .15s ease; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  /* layered stack */
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .layer { width: min(100%, 560px); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; border: 3px solid transparent; }
+  .layer .big { font-size: 2rem; line-height: 1; }
+  .layer strong { font-family: 'Fredoka', sans-serif; display: block; }
+  .layer.l1 { background: #16324a; border-color: #38bdf8; }
+  .layer.l2 { background: #3a2f0a; border-color: #facc15; width: min(100%, 500px); }
+  .layer.l3 { background: #2a1f5e; border-color: #a78bfa; width: min(100%, 440px); }
+  .stack .down { font-size: 1.5rem; color: #94a3b8; line-height: 1; margin: 4px 0; }
+
+  /* size bars */
+  .bars { display: flex; flex-direction: column; gap: 18px; }
+  .bar-row { display: grid; grid-template-columns: 210px 1fr; gap: 14px; align-items: center; }
+  .bar-label { font-family: 'Fredoka', sans-serif; display: flex; align-items: center; gap: 8px; }
+  .bar-label .em { font-size: 1.7rem; }
+  .bar-track { background: #16233a; border-radius: 999px; height: 34px; overflow: hidden; border: 2px solid #263449; }
+  .bar-fill { height: 100%; border-radius: 999px; display: flex; align-items: center; padding-left: 14px; color: #fff; font-weight: 800; font-size: .9rem; white-space: nowrap; }
+  .bar-fill.small { width: 14%; min-width: 120px; background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .bar-fill.big { width: 98%; background: linear-gradient(90deg, #f97316, #ef4444); }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  /* glossary */
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+
+  /* closing box */
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+
+  /* animations */
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+  .packet { animation: packetmove 3.4s linear infinite; }
+  @keyframes packetmove {
+    0% { transform: translateX(0); opacity: 0; } 8%, 92% { opacity: 1; }
+    100% { transform: translateX(310px); opacity: 0; }
+  }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* top navigation between pages */
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a {
+    text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark);
+    background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px;
+  }
+  .topnav a:hover { background: #1e1b4b; }
+
+  /* Watch: click-to-load YouTube (no JS, works offline until opened) */
+  .watch-grid { display: grid; gap: 16px; }
+  .watch-item { background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 14px 16px; }
+  details.player summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); font-size: 1.02rem;
+  }
+  details.player summary::-webkit-details-marker { display: none; }
+  details.player .play { background: #ef4444; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+  details.player .chan { color: var(--muted); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .88rem; margin-left: auto; }
+  .vwrap { position: relative; padding-top: 56.25%; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  .vwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-link { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--indigo); font-size: .92rem; }
+  .watch-for { margin: 6px 0 0; font-size: .95rem; color: var(--muted); }
+
+  /* Try it on your lab */
+  .lab-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 18px; padding: 16px 18px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9rem; overflow-x: auto; line-height: 1.6; margin: 12px 0 0;
+  }
+  .lab-box .c { color: #94a3b8; }
+  .todo { list-style: none; padding: 0; margin: 14px 0 0; }
+  .todo li { padding: 6px 0 6px 30px; position: relative; }
+  .todo li::before { content: "☐"; position: absolute; left: 4px; font-size: 1.15rem; color: var(--indigo); }
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .callout.red { background: #2a1215; border-color: #7f1d1d; }
+  .pillrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .pillrow a, .pillrow .pill {
+    background: #1e1b4b; border: 2px solid #3730a3; color: var(--indigo-dark);
+    border-radius: 999px; padding: 8px 16px; font-weight: 800; text-decoration: none; font-size: .93rem;
+  }
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a {
+    text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a;
+    border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <h1><span class="emoji">✨</span> TOPIC, Explained with Pictures</h1>
+    <p class="sub">ONE-SENTENCE PROMISE IN PLAIN WORDS.</p>
+  </header>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Big Idea: METAPHOR NAME</h2></div>
+    <p class="lead">Two-sentence setup in the metaphor world.</p>
+    <figure class="diagram">
+      <!-- Hero SVG: viewBox="0 0 900 430" role="img" aria-label="Describe what the diagram shows." -->
+      <svg viewBox="0 0 900 430" role="img" aria-label="DESCRIBE DIAGRAM">
+        <rect width="900" height="430" rx="20" fill="#16233a"/>
+        <!-- actors, tunnel, snooper, animated packets -->
+      </svg>
+      <figcaption>One sentence telling the reader what to notice.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>MECHANISM ONE</h2></div>
+    <p class="lead">Lead paragraph.</p>
+    <div class="steps">
+      <div class="step"><span class="icon">🔑🔒</span><h3>Step title</h3><p>Short plain explanation.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">✉️🔒</span><h3>Step title</h3><p>Short plain explanation.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🔑✨</span><h3>Step title</h3><p>Short plain explanation.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>LAYERED IDEA</h2></div>
+    <p class="lead">Lead paragraph.</p>
+    <div class="stack">
+      <div class="layer l1"><span class="big">📄</span><div><strong>Plain thing</strong>What the user sees.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l2"><span class="big">✉️</span><div><strong>Wrapped layer</strong>What happens to it.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l3"><span class="big">🌀</span><div><strong>Outside view</strong>What observers see.</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>WHY IT MATTERS</h2></div>
+    <p class="lead">Lead paragraph.</p>
+    <div class="bars">
+      <div class="bar-row"><div class="bar-label"><span class="em">🎒</span> Thing A</div><div class="bar-track"><div class="bar-fill small">small value</div></div></div>
+      <div class="bar-row"><div class="bar-label"><span class="em">🚚</span> Thing B</div><div class="bar-track"><div class="bar-fill big">big value</div></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">5</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">When grown-ups talk about this, here's what they really mean:</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>Term</td><td>Plain meaning.</td></tr>
+        <tr><td>Term</td><td>Plain meaning.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Optional: real-world media. Keep the page offline-safe: <details> needs no JS,
+       iframes use youtube-nocookie.com and load lazily only when opened. -->
+  <section class="card">
+    <div class="section-head"><div class="badge">▶</div><h2>Watch It Click Into Place</h2></div>
+    <p class="lead">One or two short videos, each with a "watch for" hint so you know what to notice.</p>
+    <div class="watch-grid">
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> VIDEO TITLE <span class="chan">CHANNEL</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID?rel=0&modestbranding=1" title="VIDEO TITLE" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=VIDEO_ID" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> the one thing to notice.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Optional: hands-on lab. Safe, copy-pasteable commands with placeholders (never real secrets). -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🛠️</div><h2>Try It on Your Lab</h2></div>
+    <p class="lead">One small, safe exercise on hardware you already own.</p>
+    <pre class="lab-box"><span class="c"># comment explaining the command</span>
+command --with &lt;PLACEHOLDER&gt;</pre>
+    <ul class="todo">
+      <li>Done when: a clear, checkable success criterion.</li>
+    </ul>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>ONE-PARAGRAPH SUMMARY MIXING METAPHOR AND REAL TERMS.</p>
+  </div>
+
+</div>
+</body>
+</html>

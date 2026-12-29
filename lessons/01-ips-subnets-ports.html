@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPs, Subnets &amp; Ports — Explained with Pictures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 640px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 165px; max-width: 210px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; transition: transform .15s ease, box-shadow .15s ease; }
+  .step:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .step:nth-child(4n+1) { border-color: #3730a3; background: #1e1b4b; }
+  .step:nth-child(4n+3) { border-color: #78350f; background: #2a1f0a; }
+  .step:nth-child(4n+5) { border-color: #166534; background: #0d2818; }
+  .step:nth-child(4n+7) { border-color: #7e22ce; background: #241436; }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; flex: 0 0 auto; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .98rem; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; white-space: nowrap; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+  .glossary code { background: #334155; border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .layer { width: min(100%, 560px); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; border: 3px solid transparent; box-shadow: 0 4px 0 #00000055; }
+  .layer .big { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
+  .layer strong { font-family: 'Fredoka', sans-serif; display: block; font-size: 1.05rem; }
+  .layer.l1 { background: #16324a; border-color: #38bdf8; }
+  .layer.l2 { background: #3a2f0a; border-color: #facc15; width: min(100%, 500px); }
+  .layer.l3 { background: #2a1f5e; border-color: #a78bfa; width: min(100%, 440px); }
+  .stack .down { font-size: 1.5rem; color: #94a3b8; line-height: 1; margin: 4px 0; }
+
+  .watch-grid { display: grid; gap: 16px; }
+  .watch-item { background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 14px 16px; }
+  details.player summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); font-size: 1.02rem; }
+  details.player summary::-webkit-details-marker { display: none; }
+  details.player .play { background: #ef4444; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+  details.player .chan { color: var(--muted); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .88rem; margin-left: auto; }
+  .vwrap { position: relative; padding-top: 56.25%; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  .vwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-link { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--indigo); font-size: .92rem; }
+  .watch-for { margin: 6px 0 0; font-size: .95rem; color: var(--muted); }
+
+  .lab-box { background: #060b14; color: #e2e8f0; border: 2px solid #1e293b; border-radius: 18px; padding: 16px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-x: auto; line-height: 1.6; margin: 12px 0 0; }
+  .lab-box .c { color: #94a3b8; }
+  .todo { list-style: none; padding: 0; margin: 14px 0 0; }
+  .todo li { padding: 6px 0 6px 30px; position: relative; }
+  .todo li::before { content: "☐"; position: absolute; left: 4px; font-size: 1.15rem; color: var(--indigo); }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .callout.red { background: #2a1215; border-color: #7f1d1d; }
+
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  .takeaway .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 18px; font-size: .98rem; }
+  .takeaway .pill { background: #ffffff22; border: 2px solid #ffffff44; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="../index.html">🏠 Home</a>
+    <a href="../start-here.html">📍 Start Here</a>
+    <a href="../lab-map.html">🗺️ Lab Map</a>
+    <a href="00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="../projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="../videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">🏠</span> IPs, Subnets &amp; Ports</h1>
+    <p class="sub">Every computer has a house number, and every app inside it has a doorway. Once you see that, every network command starts making sense.</p>
+  </header>
+
+  <!-- ================= 1. BIG IDEA ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Big Idea: Streets and Doorways 🚪</h2></div>
+    <p class="lead">Finding a service on a computer works exactly like visiting a friend in an apartment building. First you need the <strong>building's address</strong> (the IP address). Then you need the <strong>apartment number inside it</strong> (the port).</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 430" role="img" aria-label="A neighborhood street with three houses: a NAS and a desktop, each at a placeholder IP with a few numbered doors drawn as examples (53, 443, 80) plus placeholder doors. A router at the end of the street guards the road to the internet.">
+        <defs>
+          <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+        </defs>
+        <rect width="900" height="430" rx="20" fill="url(#sky4)"/>
+        <rect y="290" width="900" height="140" fill="#334155"/>
+        <rect y="360" width="900" height="70" fill="#64748b"/>
+        <g stroke="#94a3b8" stroke-width="4" stroke-dasharray="22 18"><line x1="20" y1="395" x2="880" y2="395"/></g>
+        <g class="bob"><ellipse cx="700" cy="46" rx="40" ry="18" fill="#16233a" opacity=".9"/><ellipse cx="732" cy="38" rx="28" ry="16" fill="#16233a" opacity=".9"/></g>
+        <text x="450" y="40" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="18" font-weight="700" fill="#bfdbfe">THE STREET: 192.168.0.0/24</text>
+
+        <!-- NAS house -->
+        <g>
+          <polygon points="58,168 160,100 262,168" fill="#14b8a6" stroke="#2dd4bf" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="72" y="164" width="176" height="138" rx="12" fill="#134e4a" stroke="#2dd4bf" stroke-width="5"/>
+          <text x="160" y="196" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#5eead4">NAS · 🗄️</text>
+          <text x="160" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#99f6e4">&lt;NAS_IP&gt;</text>
+          <g font-family="Nunito, sans-serif" font-size="11" font-weight="800">
+            <rect x="86" y="230" width="44" height="26" rx="7" fill="#16233a" stroke="#2dd4bf" stroke-width="2"/><text x="108" y="248" text-anchor="middle" fill="#5eead4">:53</text>
+            <rect x="136" y="230" width="48" height="26" rx="7" fill="#16233a" stroke="#2dd4bf" stroke-width="2"/><text x="160" y="248" text-anchor="middle" fill="#5eead4">:443</text>
+            <rect x="190" y="230" width="60" height="26" rx="7" fill="#16233a" stroke="#2dd4bf" stroke-width="2"/><text x="220" y="248" text-anchor="middle" fill="#5eead4">&lt;PORT&gt;</text>
+            <rect x="86" y="262" width="108" height="26" rx="7" fill="#16233a" stroke="#2dd4bf" stroke-width="2"/><text x="140" y="280" text-anchor="middle" fill="#5eead4">&lt;PORT&gt; app</text>
+          </g>
+        </g>
+
+        <!-- Desktop house -->
+        <g>
+          <polygon points="302,168 404,100 506,168" fill="#8b5cf6" stroke="#a78bfa" stroke-width="5" stroke-linejoin="round"/>
+          <rect x="316" y="164" width="176" height="138" rx="12" fill="#2e1f6b" stroke="#a78bfa" stroke-width="5"/>
+          <text x="404" y="196" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#c4b5fd">DESKTOP · 🛠️</text>
+          <text x="404" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#ddd6fe">&lt;DESKTOP_IP&gt;</text>
+          <g font-family="Nunito, sans-serif" font-size="11" font-weight="800">
+            <rect x="330" y="230" width="40" height="26" rx="7" fill="#16233a" stroke="#a78bfa" stroke-width="2"/><text x="350" y="248" text-anchor="middle" fill="#c4b5fd">:80</text>
+            <rect x="376" y="230" width="48" height="26" rx="7" fill="#16233a" stroke="#a78bfa" stroke-width="2"/><text x="400" y="248" text-anchor="middle" fill="#c4b5fd">:443</text>
+            <rect x="430" y="230" width="60" height="26" rx="7" fill="#16233a" stroke="#a78bfa" stroke-width="2"/><text x="460" y="248" text-anchor="middle" fill="#c4b5fd">&lt;PORT&gt;</text>
+            <rect x="330" y="262" width="154" height="26" rx="7" fill="#16233a" stroke="#a78bfa" stroke-width="2"/><text x="407" y="280" text-anchor="middle" fill="#c4b5fd">&lt;PORT&gt; app</text>
+          </g>
+        </g>
+
+        <!-- Phone -->
+        <g>
+          <rect x="560" y="180" width="86" height="142" rx="18" fill="#cbd5e1"/>
+          <rect x="570" y="196" width="66" height="100" rx="8" fill="#16233a"/>
+          <text x="603" y="252" text-anchor="middle" font-size="34">📱</text>
+          <text x="603" y="346" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#bfdbfe">phone</text>
+          <text x="603" y="364" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#cbd5e1">192.168.0.x</text>
+        </g>
+
+        <!-- Router gate at the right -->
+        <g>
+          <rect x="696" y="146" width="176" height="66" rx="14" fill="#3a2f0a" stroke="#fbbf24" stroke-width="5"/>
+          <text x="784" y="170" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#fcd34d">ROUTER · FRONT GATE</text>
+          <text x="784" y="192" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#fcd34d">192.168.0.1</text>
+          <text x="784" y="240" text-anchor="middle" font-size="20">🚧</text>
+          <text x="784" y="270" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#fcd34d">to the internet →</text>
+        </g>
+      </svg>
+      <figcaption>Each house on the street has a number (IP) and several numbered doors (ports). The router is the gate at the end of the street.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= 2. IP ADDRESSES ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>House Numbers: IP Addresses 🔢</h2></div>
+    <p class="lead">An <strong>IP address</strong> is a computer's house number. It's just four numbers, each 0–255, like <code>192.168.0.20</code>. Your lab actually has <em>four different streets</em> — each address range is used for a different purpose:</p>
+    <table class="glossary">
+      <thead><tr><th>Neighborhood</th><th>What lives there</th></tr></thead>
+      <tbody>
+        <tr><td><code>192.168.0.x</code> <span style="font-weight:400;color:#64748b">(LAN)</span></td><td>Everything plugged into your home router: the NAS, the desktop, your phone on Wi-Fi.</td></tr>
+        <tr><td><code>100.x.x.x</code> <span style="font-weight:400;color:#64748b">(Tailnet)</span></td><td>Your private tunnel addresses. The same NAS and desktop also get a <code>100.x</code> address so you can reach them from anywhere.</td></tr>
+        <tr><td><code>172.16–31.x.x</code> <span style="font-weight:400;color:#64748b">(Docker)</span></td><td>Disposable internal streets Docker builds so containers can talk to each other by name.</td></tr>
+        <tr><td><code>10.2.0.x</code> <span style="font-weight:400;color:#64748b">(VPN)</span></td><td>The exit tunnel that torrent traffic uses. Containers inside it think they live on this street.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout green">
+      <strong>Same house, two addresses.</strong> It's like having a street address and a P.O. box: the NAS is reachable at its LAN address at home, and at its tailnet address from everywhere else. That's normal and on purpose.
+    </div>
+  </section>
+
+  <!-- ================= 3. SUBNETS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>Street Boundaries: Subnets 🚧</h2></div>
+    <p class="lead">A <strong>subnet</strong> says how big a street is. You write it as <code>address/prefix</code> — for example <code>192.168.0.0/24</code>. The <code>/24</code> means "the first three numbers identify the street, the last number is the house."</p>
+    <div class="steps">
+      <div class="step"><span class="icon">🏘️</span><h3>/24 = 254 houses</h3><p><code>192.168.0.0</code> to <code>192.168.0.255</code>. Every home device is on this one street.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🌐</span><h3>0.0.0.0 = every door</h3><p>When a program "listens on <code>0.0.0.0</code>", it opens that port on all its network cards at once.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🪞</span><h3>127.0.0.1 = myself</h3><p>The loopback address means "this very computer." Only programs on the same machine can use it.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🕳️</span><h3>100.x = tunnel</h3><p>Tailscale gives each device an address that works from anywhere in your private club.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 4. PORTS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>Apartment Numbers: Ports 🚪</h2></div>
+    <p class="lead">One computer can run twenty different services. How does a request know which one to visit? The <strong>port</strong> — a numbered door from 0 to 65535. Together, <code>IP:port</code> is the full address.</p>
+    <table class="glossary">
+      <thead><tr><th>Door</th><th>Who answers</th></tr></thead>
+      <tbody>
+        <tr><td><code>:22</code></td><td>SSH — secure remote shell</td></tr>
+        <tr><td><code>:53</code></td><td>DNS — the phonebook</td></tr>
+        <tr><td><code>:80</code> / <code>:443</code></td><td>Normal web pages (unencrypted / encrypted)</td></tr>
+        <tr><td><code>:PORT</code></td><td>Whatever number an app picks for itself — dashboards, databases, media servers, vaults…</td></tr>
+      </tbody>
+    </table>
+    <div class="callout green">
+      <strong>Your lab's actual port numbers are not published in this repo.</strong> That's on purpose — a public page shouldn't hand out a map of which doors are open where. You can find your own with <code>docker ps</code> or <code>sudo ss -tlnp</code> (see the Try It section below).
+    </div>
+    <p class="lead" style="margin-top:18px;margin-bottom:0;">Try it in your head: <code>http://&lt;NAS_IP&gt;:&lt;PORT&gt;</code> means "go to the NAS house, knock on door <code>&lt;PORT&gt;</code>." Change only the port number and you're visiting the same house through a different door.</p>
+  </section>
+
+  <!-- ================= 5. WHICH DOOR FACES WHERE ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">5</div><h2>Which Door Faces Where? 🔐</h2></div>
+    <p class="lead">The most important safety idea in this lesson: <strong>the address a program binds to decides who can knock on its door.</strong></p>
+    <div class="stack">
+      <div class="layer l1"><span class="big">🚪</span><div><strong>127.0.0.1:port — "inside this house only"</strong>Only programs on the same machine can enter. The safest choice. Example: Vaultwarden's internal port, then Tailscale Serve gives it a proper HTTPS name.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l2"><span class="big">🏘️</span><div><strong>192.168.0.x:port — "the whole street"</strong>Anyone on your home Wi-Fi can knock. Good for dashboards you use on the LAN.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l3"><span class="big">🕳️</span><div><strong>100.x.x.x:port — "tunnel members only"</strong>Your own devices anywhere in the world can knock, but the public internet cannot. Example: a tailnet-only dashboard agent.</div></div>
+    </div>
+    <div class="callout red" style="margin-top:18px">
+      <strong>0.0.0.0 opens every door at once</strong> — loopback, Wi-Fi, and the tunnel. That's fine for a web server behind authentication, but it's exactly how a private service accidentally becomes reachable by everyone on the guest Wi-Fi. When in doubt: bind to the smallest door that works.
+    </div>
+  </section>
+
+  <!-- ================= 6. WATCH ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">▶</div><h2>Watch It Click Into Place</h2></div>
+    <p class="lead">Two videos: how networks move data, and how software layers stack up to the port level.</p>
+    <div class="watch-grid">
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> What is a SWITCH? // FREE CCNA // Day 1 <span class="chan">NetworkChuck</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/9eH16Fxeb9o?rel=0&amp;modestbranding=1" title="What is a SWITCH FREE CCNA Day 1" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=9eH16Fxeb9o" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> how devices on the same street (LAN) talk directly — and why you need a router to leave the street.</p>
+      </div>
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> REAL LIFE example!! (TCP/IP and OSI layers) // FREE CCNA // EP 4 <span class="chan">NetworkChuck</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/3kfO61Mensg?rel=0&amp;modestbranding=1" title="REAL LIFE example TCP IP and OSI layers FREE CCNA EP 4" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=3kfO61Mensg" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> where "IP address" sits (finding the building) versus where "port" sits (finding the apartment).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. TRY IT ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🛠️</div><h2>Try It on Your Lab</h2></div>
+    <p class="lead">Read-only detective work. Ask your own machines which doors are open, and knock on one politely.</p>
+    <pre class="lab-box"><span class="c"># Which addresses are on this machine?</span>
+ip -brief addr
+
+<span class="c"># Which ports are listening on the desktop, and who owns them?</span>
+sudo ss -tlnp
+
+<span class="c"># Just the first few lines of the listening list</span>
+sudo ss -tlnp | head -20
+
+<span class="c"># Knock on a service door on the NAS (pick a &lt;PORT&gt; you found above): "hello, who are you?"</span>
+curl -sI http://&lt;NAS_IP&gt;:&lt;PORT&gt; | head -1
+
+<span class="c"># Did the NAS get a tailnet address? (run on the NAS)</span>
+tailscale ip -4</pre>
+    <ul class="todo">
+      <li>Done when: you've written down <em>five</em> services from the <code>ss</code> / <code>docker ps</code> output as <code>address:port → service</code>.</li>
+      <li>Done when: you can say whether each one is reachable from the loopback only, the LAN, or the tailnet.</li>
+      <li>Bonus: pick two services from your list — one that answers on the LAN (e.g. a redirect or <code>200</code>) and one that refuses because it only listens on loopback. Same house, different doors.</li>
+    </ul>
+    <div class="callout green">
+      <strong>Everything here is read-only.</strong> The <code>curl -I</code> asks for headers only — it doesn't change anything.
+    </div>
+  </section>
+
+  <!-- ================= 8. WORD DECODER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🔎</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">When people talk about addresses, here's what they really mean:</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>IP address</td><td>A computer's house number on a network, like <code>192.168.0.20</code>.</td></tr>
+        <tr><td>Port</td><td>A numbered door on that computer, like <code>443</code> — or whatever number an app is configured to use.</td></tr>
+        <tr><td>IPv4</td><td>The four-number address format we use here.</td></tr>
+        <tr><td>Subnet / CIDR</td><td>How big a street is; <code>/24</code> means the last number is the house.</td></tr>
+        <tr><td>Loopback (127.0.0.1)</td><td>"This very machine" — reachable only from inside it. Also called <code>localhost</code>.</td></tr>
+        <tr><td>0.0.0.0</td><td>"Every door on this machine" — listens on all network cards at once.</td></tr>
+        <tr><td>Bind</td><td>Choosing which door/address a program listens on.</td></tr>
+        <tr><td>LAN</td><td>The local home street: <code>192.168.0.0/24</code>.</td></tr>
+        <tr><td>Gateway</td><td>The router's door on the street; packets that leave the street pass through it.</td></tr>
+        <tr><td>NAT</td><td>The router translating many home addresses into one public address for the internet.</td></tr>
+        <tr><td>TCP / UDP</td><td>Two delivery styles: reliable, ordered delivery (TCP) or fast "fire and forget" (UDP).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>An IP address finds the building; a port finds the apartment inside it. Your lab has four streets — home LAN, tailnet tunnel, Docker's internal street, and the VPN exit — and the address a service binds to decides who is allowed to knock on its door. When you see <code>http://&lt;NAS_IP&gt;:&lt;PORT&gt;</code>, you now know exactly what every part means.</p>
+    <div class="row">
+      <span class="pill">🏠 IP = house number</span>
+      <span class="pill">🚪 Port = doorway</span>
+      <span class="pill">🪞 127.0.0.1 = inside only</span>
+      <span class="pill">🌐 0.0.0.0 = every door</span>
+      <span class="pill">🛣️ /24 = the street</span>
+    </div>
+  </div>
+
+  <div class="nextprev">
+    <a href="00-what-is-a-homelab.html">← Lesson 0: What is a homelab?</a>
+    <a href="02-dns-adguard.html">Next: Lesson 2 — DNS &amp; AdGuard →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

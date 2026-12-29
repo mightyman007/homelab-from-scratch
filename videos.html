@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Library — Verified Videos for Each Topic</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.25rem); color: var(--muted); margin: 0 auto; max-width: 660px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 26px clamp(18px, 4vw, 40px) 30px; margin: 26px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.3rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.08rem; color: var(--muted); margin: 8px 0 16px; }
+  .vlist { display: grid; gap: 12px; }
+  .vitem { display: flex; gap: 14px; align-items: flex-start; background: #16233a; border: 3px solid #263449; border-radius: 18px; padding: 14px 16px; text-decoration: none; color: inherit; transition: transform .15s ease, box-shadow .15s ease; }
+  .vitem:hover { transform: translateY(-2px); box-shadow: 0 8px 16px #00000066; }
+  .vitem .play { flex: 0 0 auto; background: #ef4444; color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: .82rem; margin-top: 3px; }
+  .vitem h3 { font-family: 'Fredoka', sans-serif; font-size: 1.02rem; color: var(--indigo-dark); margin: 0 0 2px; line-height: 1.35; }
+  .vitem .chan { font-size: .85rem; font-weight: 800; color: #64748b; }
+  .vitem p { margin: 4px 0 0; font-size: .93rem; color: var(--muted); }
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="index.html">🏠 Home</a>
+    <a href="start-here.html">📍 Start Here</a>
+    <a href="lab-map.html">🗺️ Lab Map</a>
+    <a href="lessons/00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">▶️</span> Video Library</h1>
+    <p class="sub">Every video here was checked with YouTube's own metadata before this page shipped (2026-12-29). Each one comes with a "watch for" hint — and you can always open it directly on YouTube.</p>
+  </header>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">📘</div><h2>Networking Basics</h2></div>
+    <div class="vlist">
+      <a class="vitem" href="https://www.youtube.com/watch?v=S7MNX_UD7vY" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>FREE CCNA // What is a Network? // Day 0</h3><span class="chan">NetworkChuck</span>
+        <p>Watch for: cable → switch → router → internet — the shape of your home network.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=9eH16Fxeb9o" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>What is a SWITCH? // FREE CCNA // Day 1</h3><span class="chan">NetworkChuck</span>
+        <p>Watch for: how devices on the same street talk directly.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=p9ScLm9S3B4" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>What is a ROUTER? // FREE CCNA // EP 2</h3><span class="chan">NetworkChuck</span>
+        <p>Watch for: how the router is the doorway between your house and the internet.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=3kfO61Mensg" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>REAL LIFE example!! (TCP/IP and OSI layers) // FREE CCNA // EP 4</h3><span class="chan">NetworkChuck</span>
+        <p>Watch for: where IP addresses live versus where ports live.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">📖</div><h2>DNS, Tailscale &amp; VPNs</h2></div>
+    <div class="vlist">
+      <a class="vitem" href="https://www.youtube.com/watch?v=Xr4WMJx3bfQ" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Block stupid Ads and manage DNS // AdguardHome Tutorial</h3><span class="chan">Christian Lempa</span>
+        <p>Watch for: a blocklist entry turning a name into <code>0.0.0.0</code>.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=Kzyolu9yn0E" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Tailscale VPN - WireGuard was never so easy!</h3><span class="chan">Christian Lempa</span>
+        <p>Watch for: how a mesh VPN connects your own devices without port forwarding.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=vOFI4_qMfd4" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Tailscale DNS: Take your Local Domains with you NOW</h3><span class="chan">Thomas Wilde</span>
+        <p>Watch for: "Global nameserver + Override local DNS" — the away-from-home phonebook trick.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=Sb6eVdF-neA" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Overcome CGNAT (Carrier-grade NAT) with Tailscale</h3><span class="chan">Palwinder Singh</span>
+        <p>Watch for: why you can't open a port behind CGNAT, and the tunnel workaround.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=eXfCyZqb360" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Access Pi-hole or AdGuard Home Remotely with Tailscale!</h3><span class="chan">Dad, the engineer</span>
+        <p>Watch for: making DNS filtering follow your phone onto cellular data.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">📦</div><h2>Docker &amp; Compose</h2></div>
+    <div class="vlist">
+      <a class="vitem" href="https://www.youtube.com/watch?v=QjaJ71iksZg" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Docker for Beginners: A Complete Guide to Home Server Containers</h3><span class="chan">Tenovan Tech</span>
+        <p>Watch for: install, run your first container, then move it into Compose.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=SXwC9fSwct8" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Ultimate Docker Compose Tutorial</h3><span class="chan">TechWorld with Nana</span>
+        <p>Watch for: services, networks, and volumes in one YAML recipe card.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=HG6yIjZapSA" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Docker Compose Tutorial</h3><span class="chan">Programming with Mosh</span>
+        <p>Watch for: building a multi-container app step by step.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=SnSH8Ht3MIc" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Build YOUR OWN Dockerfile, Image, and Container - Docker Tutorial</h3><span class="chan">Techno Tim</span>
+        <p>Watch for: the difference between an image (blueprint) and a container (running instance).</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">💾</div><h2>Backups &amp; Recovery</h2></div>
+    <div class="vlist">
+      <a class="vitem" href="https://www.youtube.com/watch?v=S0KZ5iXTkzg" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Backups: You're doing 'em wrong!</h3><span class="chan">Jeff Geerling</span>
+        <p>Watch for: the plain-English explanation of the 3-2-1 rule.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=wwt9dDhsgJw" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>I Built My Own Offsite 3-2-1 Backup System</h3><span class="chan">Techno Tim</span>
+        <p>Watch for: why the author chose a second box over paying a giant cloud bill.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=yM7UkLaJB7g" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>3-2-1 Backups and an Intro to Kopia</h3><span class="chan">jthanio</span>
+        <p>Watch for: how Kopia takes snapshots to a separate disk.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=a8FlWQ2YW5Q" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>The Backup Setup I Should Have Built Years Ago</h3><span class="chan">TechHut</span>
+        <p>Watch for: local backup + offsite copy + pruning jobs in one pipeline.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=AP5rfsOjjbo" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>TrueNAS Backups Done Right (My 3-2-1 Setup)</h3><span class="chan">Mircea Anton</span>
+        <p>Watch for: "RAID is not a backup," and the restore walkthrough at the end.</p></div>
+      </a>
+      <a class="vitem" href="https://www.youtube.com/watch?v=cgkYldTnxvs" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Backup Your Data Now Before It's Too Late!</h3><span class="chan">Jim's Garage</span>
+        <p>Watch for: what to back up in Docker and NAS setups.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head"><div class="badge">🎥</div><h2>Homelab Tours (Inspiration)</h2></div>
+    <div class="vlist">
+      <a class="vitem" href="https://www.youtube.com/watch?v=yrMRZVvkxeA" target="_blank" rel="noopener">
+        <span class="play">▶</span>
+        <div><h3>Techno Tim HomeLab Services Tour (Late 2022) - What am I Self-Hosting in my HomeLab?</h3><span class="chan">Techno Tim</span>
+        <p>Watch for: how many categories of self-hosted services exist — media, DNS, backups, dashboards — and pick one small next project.</p></div>
+      </a>
+    </div>
+    <div class="callout green">
+      <strong>Video policy:</strong> videos are embedded lazily with <code>youtube-nocookie.com</code> and every page still works offline if you never open them. A link is a convenience; the picture and the hands-on task are the lesson.
+    </div>
+  </section>
+
+  <div class="nextprev">
+    <a href="lessons/00-what-is-a-homelab.html">← Lessons</a>
+    <a href="projects/00-first-week-fixes.html">Projects →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

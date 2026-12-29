@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Is a Homelab? — Explained with Pictures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 640px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 165px; max-width: 210px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; transition: transform .15s ease, box-shadow .15s ease; }
+  .step:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .step:nth-child(4n+1) { border-color: #3730a3; background: #1e1b4b; }
+  .step:nth-child(4n+3) { border-color: #78350f; background: #2a1f0a; }
+  .step:nth-child(4n+5) { border-color: #166534; background: #0d2818; }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; flex: 0 0 auto; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .layer { width: min(100%, 560px); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; border: 3px solid transparent; box-shadow: 0 4px 0 #00000055; }
+  .layer .big { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
+  .layer strong { font-family: 'Fredoka', sans-serif; display: block; font-size: 1.05rem; }
+  .layer.l1 { background: #16324a; border-color: #38bdf8; }
+  .layer.l2 { background: #3a2f0a; border-color: #facc15; width: min(100%, 500px); }
+  .layer.l3 { background: #2a1f5e; border-color: #a78bfa; width: min(100%, 440px); }
+  .layer.l4 { background: #0d3321; border-color: #4ade80; width: min(100%, 380px); }
+  .stack .down { font-size: 1.5rem; color: #94a3b8; line-height: 1; margin: 4px 0; }
+
+  .bars { display: flex; flex-direction: column; gap: 18px; }
+  .bar-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; }
+  .bar-label { font-family: 'Fredoka', sans-serif; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .bar-label .em { font-size: 1.7rem; }
+  .bar-track { background: #16233a; border-radius: 999px; height: 34px; overflow: hidden; border: 2px solid #263449; }
+  .bar-fill { height: 100%; border-radius: 999px; display: flex; align-items: center; padding-left: 14px; color: #fff; font-weight: 800; font-size: .9rem; white-space: nowrap; animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  .bar-fill.small { width: 24%; min-width: 180px; background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .bar-fill.big { width: 92%; background: linear-gradient(90deg, #f97316, #ef4444); }
+  @keyframes grow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  .watch-grid { display: grid; gap: 16px; }
+  .watch-item { background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 14px 16px; }
+  details.player summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); font-size: 1.02rem; }
+  details.player summary::-webkit-details-marker { display: none; }
+  details.player .play { background: #ef4444; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+  details.player .chan { color: var(--muted); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .88rem; margin-left: auto; }
+  .vwrap { position: relative; padding-top: 56.25%; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  .vwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-link { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--indigo); font-size: .92rem; }
+  .watch-for { margin: 6px 0 0; font-size: .95rem; color: var(--muted); }
+
+  .lab-box { background: #060b14; color: #e2e8f0; border: 2px solid #1e293b; border-radius: 18px; padding: 16px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-x: auto; line-height: 1.6; margin: 12px 0 0; }
+  .lab-box .c { color: #94a3b8; }
+  .todo { list-style: none; padding: 0; margin: 14px 0 0; }
+  .todo li { padding: 6px 0 6px 30px; position: relative; }
+  .todo li::before { content: "☐"; position: absolute; left: 4px; font-size: 1.15rem; color: var(--indigo); }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .98rem; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  .takeaway .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 18px; font-size: .98rem; }
+  .takeaway .pill { background: #ffffff22; border: 2px solid #ffffff44; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="../index.html">🏠 Home</a>
+    <a href="../start-here.html">📍 Start Here</a>
+    <a href="../lab-map.html">🗺️ Lab Map</a>
+    <a href="00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="../projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="../videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">🏘️</span> What Is a Homelab, Really?</h1>
+    <p class="sub">A homelab is your own tiny town on the internet — computers you own, doing jobs big companies usually rent out. No computer words needed to start.</p>
+  </header>
+
+  <!-- ================= 1. BIG IDEA ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Big Idea: Your Own Tiny Town 🏘️</h2></div>
+    <p class="lead">When you watch a movie on a streaming site or save a photo to the cloud, you're using a giant building full of computers that belongs to someone else. A <strong>homelab</strong> is when you keep your own small version of that at home: your own computers, your own storage, your own apps.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Left: a giant cloud building owned by a company, rented out. Right: a small town that is your house, with a warehouse, workshop, gate, and phonebook, all owned by you.">
+        <defs>
+          <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+        </defs>
+        <rect width="900" height="430" rx="20" fill="url(#sky3)"/>
+        <rect y="320" width="900" height="110" fill="#166534"/>
+        <rect y="320" width="900" height="110" fill="#166534" opacity=".35"/>
+        <g class="bob"><ellipse cx="120" cy="52" rx="40" ry="18" fill="#16233a" opacity=".9"/><ellipse cx="150" cy="44" rx="28" ry="16" fill="#16233a" opacity=".9"/></g>
+
+        <!-- LEFT: cloud landlord -->
+        <g>
+          <rect x="40" y="90" width="290" height="230" rx="24" fill="#1e293b" stroke="#64748b" stroke-width="5"/>
+          <text x="185" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="700" fill="#cbd5e1">☁️ SOMEONE ELSE'S BUILDING</text>
+          <rect x="70" y="152" width="100" height="70" rx="10" fill="#334155" stroke="#64748b" stroke-width="3"/>
+          <text x="120" y="194" text-anchor="middle" font-size="32">🏢</text>
+          <rect x="186" y="152" width="100" height="70" rx="10" fill="#334155" stroke="#64748b" stroke-width="3"/>
+          <text x="236" y="194" text-anchor="middle" font-size="32">🏢</text>
+          <text x="185" y="252" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#94a3b8">You rent a room. Rules are theirs.</text>
+          <text x="185" y="278" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#94a3b8">Monthly bill. No keys to the basement.</text>
+          <text x="185" y="302" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#94a3b8">(cloud email · cloud photos · streaming)</text>
+        </g>
+
+        <!-- Arrow -->
+        <text x="375" y="215" text-anchor="middle" font-size="38">➡️</text>
+
+        <!-- RIGHT: your town -->
+        <g>
+          <rect x="420" y="90" width="440" height="230" rx="24" fill="#16233a" stroke="#818cf8" stroke-width="5"/>
+          <text x="640" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="700" fill="#c7d2fe">🏠 YOUR TINY TOWN (THE HOMELAB)</text>
+          <g font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#cbd5e1">
+            <rect x="442" y="150" width="96" height="86" rx="14" fill="#134e4a" stroke="#14b8a6" stroke-width="3"/>
+            <text x="490" y="184" text-anchor="middle" font-size="28">🗄️</text><text x="490" y="208" text-anchor="middle">Warehouse</text><text x="490" y="224" text-anchor="middle" font-size="10" fill="#94a3b8">NAS · storage</text>
+
+            <rect x="552" y="150" width="96" height="86" rx="14" fill="#2e1f6b" stroke="#7c3aed" stroke-width="3"/>
+            <text x="600" y="184" text-anchor="middle" font-size="28">🛠️</text><text x="600" y="208" text-anchor="middle">Workshop</text><text x="600" y="224" text-anchor="middle" font-size="10" fill="#94a3b8">PC · GPU apps</text>
+
+            <rect x="662" y="150" width="86" height="86" rx="14" fill="#3a2f0a" stroke="#facc15" stroke-width="3"/>
+            <text x="705" y="184" text-anchor="middle" font-size="28">🚪</text><text x="705" y="208" text-anchor="middle">Gate</text><text x="705" y="224" text-anchor="middle" font-size="10" fill="#94a3b8">Router</text>
+
+            <rect x="762" y="150" width="80" height="86" rx="14" fill="#3b1414" stroke="#f87171" stroke-width="3"/>
+            <text x="802" y="184" text-anchor="middle" font-size="28">📖</text><text x="802" y="208" text-anchor="middle">Phonebook</text><text x="802" y="224" text-anchor="middle" font-size="10" fill="#94a3b8">DNS</text>
+          </g>
+          <text x="640" y="272" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#94a3b8">You own the building. You hold the keys.</text>
+          <text x="640" y="296" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#94a3b8">(and you get to learn how every room works)</text>
+        </g>
+        <text x="450" y="378" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#c7d2fe">Same jobs: store things · run apps · answer questions · keep secrets</text>
+      </svg>
+      <figcaption>Renting from a giant cloud building versus running your own tiny town at home. The jobs are the same — the ownership is different.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= 2. CAST ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>Four Buildings, Four Jobs 🏢</h2></div>
+    <p class="lead">Every homelab has the same basic cast. Your town just happens to put them in two physical boxes plus a router.</p>
+    <div class="steps">
+      <div class="step"><span class="icon">🗄️</span><h3>Warehouse</h3><p>The <strong>NAS</strong>: many big disks that keep files safe and stay open all night.</p></div>
+      <div class="arrow">➕</div>
+      <div class="step"><span class="icon">🛠️</span><h3>Workshop</h3><p>The <strong>desktop</strong>: a fast computer with tools like a GPU for heavy jobs.</p></div>
+      <div class="arrow">➕</div>
+      <div class="step"><span class="icon">🚪</span><h3>Front Gate</h3><p>The <strong>router</strong>: connects the town to the outside world and keeps strangers out.</p></div>
+      <div class="arrow">➕</div>
+      <div class="step"><span class="icon">📖</span><h3>Phonebook</h3><p><strong>DNS</strong>: turns names like <code>photos.home</code> into number addresses.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= 3. TWO COMPUTERS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>Why Two Computers? 🧠💪</h2></div>
+    <p class="lead">A warehouse doesn't need a race car engine. A workshop doesn't need to stay open 24/7. Your lab splits the jobs so each machine does what it's good at.</p>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="bar-label"><span class="em">🗄️</span> NAS (N100)</div>
+        <div class="bar-track"><div class="bar-fill small">4 cores · 7.5 GiB RAM · always on</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span class="em">🛠️</span> Desktop (RTX 3060 Ti)</div>
+        <div class="bar-track"><div class="bar-fill big">fast GPU · transcoding · photos · AI</div></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:22px;margin-bottom:0;">
+      When the heavy apps were squeezed onto the small warehouse computer, it ran out of memory and slowed down. Moving them to the workshop fixed it. <strong>Match the job to the machine</strong> — that single idea explains most homelab layout decisions.
+    </p>
+  </section>
+
+  <!-- ================= 4. CONTAINERS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>What Is a Container? 📦</h2></div>
+    <p class="lead">Imagine a food truck. It brings its own kitchen, its own recipes, and its own supplies. Park it anywhere and it works exactly the same — it doesn't care what the rest of the town looks like. That's a <strong>container</strong>: an app packed with everything it needs.</p>
+    <div class="stack">
+      <div class="layer l1"><span class="big">🧾</span><div><strong>Recipe card (docker-compose.yml)</strong>Lists which trucks to open, what they need, and where their stuff goes.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l2"><span class="big">📦</span><div><strong>Container</strong>One running food truck: the app, already installed and ready to serve.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l3"><span class="big">🖼️</span><div><strong>Image</strong>The blueprint the truck was built from — copied, never edited by hand.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l4"><span class="big">🗃️</span><div><strong>Volume</strong>The storage room outside the truck, so data survives when the truck closes.</div></div>
+    </div>
+    <div class="callout green">
+      <strong>Why people love them:</strong> you can delete and rebuild a container in seconds without losing its data, because the data lives in its own separate room (the volume).
+    </div>
+  </section>
+
+  <!-- ================= 5. WHAT IS A SERVER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">5</div><h2>A "Server" Is a Job, Not a Box 🧑‍🍳</h2></div>
+    <p class="lead">People say "the server" as if it's a special machine. Really, any computer doing this one job is a server: <strong>waiting for a request, then answering it</strong>.</p>
+    <div class="steps">
+      <div class="step"><span class="icon">👂</span><h3>1. Listen</h3><p>A program opens a numbered door (a <em>port</em>) on its computer, like a shop opening its counter.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">📮</span><h3>2. Get a request</h3><p>Someone asks the address + door number: "Give me the photos page, please."</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🍳</span><h3>3. Do the work</h3><p>The app looks up the file or builds the page.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">📦</span><h3>4. Send the answer</h3><p>The reply travels back to whoever asked. That's it — that's a server.</p></div>
+    </div>
+    <p class="lead" style="margin-top:22px;margin-bottom:0;">
+      Your Plex, your password vault, and your ad blocker are all just different programs doing this same little dance on different doors.
+    </p>
+  </section>
+
+  <!-- ================= 6. WHY ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">6</div><h2>Why Bother? 🤔</h2></div>
+    <p class="lead">Four honest reasons, from most practical to most fun:</p>
+    <div class="steps">
+      <div class="step"><span class="icon">💰</span><h3>No per-month rent</h3><p>Once the hardware exists, running one more app costs almost nothing extra.</p></div>
+      <div class="step"><span class="icon">🔐</span><h3>Your data stays home</h3><p>Photos and passwords live on your disks, not in someone else's building.</p></div>
+      <div class="step"><span class="icon">🧰</span><h3>You learn by touching</h3><p>Breaking your own town is the cheapest way to understand how the internet works.</p></div>
+      <div class="step"><span class="icon">✨</span><h3>It's yours</h3><p>No feature removed, no price hike, no surprise shutdown — within your own skill.</p></div>
+    </div>
+    <div class="callout">
+      <strong>Honest trade-off:</strong> owning it means maintaining it. That's why every lesson includes a "done when" check and every change has a rollback.
+    </div>
+  </section>
+
+  <!-- ================= 7. WATCH ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">▶</div><h2>Watch It Click Into Place</h2></div>
+    <p class="lead">Two short videos that make "what is a network" and "what is a router" visually obvious.</p>
+    <div class="watch-grid">
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> FREE CCNA // What is a Network? // Day 0 <span class="chan">NetworkChuck</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/S7MNX_UD7vY?rel=0&amp;modestbranding=1" title="FREE CCNA What is a Network Day 0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=S7MNX_UD7vY" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> the simple chain — cable → switch → router → internet — which is exactly the shape of your house network.</p>
+      </div>
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> What is a ROUTER? // FREE CCNA // EP 2 <span class="chan">NetworkChuck</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/p9ScLm9S3B4?rel=0&amp;modestbranding=1" title="What is a ROUTER FREE CCNA EP 2" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=p9ScLm9S3B4" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> how the router is the doorway between two networks — "inside my house" and "everywhere else."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. TRY IT ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🛠️</div><h2>Try It on Your Lab</h2></div>
+    <p class="lead">Three safe, read-only commands. They just ask your machine to describe itself.</p>
+    <pre class="lab-box"><span class="c"># 1. What is this computer's name?</span>
+hostname
+
+<span class="c"># 2. What addresses does it have? (ignore docker/virtual ones for now)</span>
+ip -brief addr
+
+<span class="c"># 3. Which container "food trucks" are running on this box?</span>
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Ports}}"</pre>
+    <ul class="todo">
+      <li>Done when: you can point at one container name in the list and say what job it does (e.g. "that's my ad blocker").</li>
+      <li>Bonus: notice the <code>0.0.0.0:PORT</code> vs <code>127.0.0.1:PORT</code> pattern — you'll decode it in Lesson 1.</li>
+    </ul>
+    <div class="callout green">
+      <strong>Nothing changes.</strong> These commands only read. If <code>docker</code> says "permission denied", run it with <code>sudo</code> or add your user to the <code>docker</code> group.
+    </div>
+  </section>
+
+  <!-- ================= 9. WORD DECODER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🔎</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">When people talk about homelabs, here's what they really mean:</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>Homelab</td><td>Your own small set of computers running services for you.</td></tr>
+        <tr><td>Server</td><td>Any computer whose job is to wait for requests and answer them.</td></tr>
+        <tr><td>NAS</td><td>Network Attached Storage — the always-on warehouse full of disks.</td></tr>
+        <tr><td>Container</td><td>An app packed with everything it needs, like a self-contained food truck.</td></tr>
+        <tr><td>Image</td><td>The blueprint a container is built from.</td></tr>
+        <tr><td>Volume</td><td>Storage outside the container, so data survives rebuilds.</td></tr>
+        <tr><td>Docker Compose</td><td>A recipe card listing all the containers to run and how they connect.</td></tr>
+        <tr><td>Port</td><td>A numbered door on a computer that one program listens on.</td></tr>
+        <tr><td>Service</td><td>A program that keeps running in the background so others can use it.</td></tr>
+        <tr><td>DNS</td><td>The phonebook that turns names into addresses.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>A homelab is your own tiny town: a warehouse NAS that stores, a workshop desktop that computes, a router gate that keeps strangers out, and a DNS phonebook that translates names. Apps run in containers — self-contained food trucks — and "a server" is simply any computer patiently answering requests.</p>
+    <div class="row">
+      <span class="pill">🗄️ Warehouse</span>
+      <span class="pill">🛠️ Workshop</span>
+      <span class="pill">🚪 Gate</span>
+      <span class="pill">📦 Container</span>
+      <span class="pill">🧑‍🍳 Server = a job</span>
+    </div>
+  </div>
+
+  <div class="nextprev">
+    <a href="../start-here.html">← You Are Here</a>
+    <a href="01-ips-subnets-ports.html">Next: Lesson 1 — IPs, Subnets &amp; Ports →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

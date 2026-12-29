@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lab Map — Every Box, Tunnel, and Backup in One Picture</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 660px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .lcard { background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 16px 18px; }
+  .lcard h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; color: var(--indigo-dark); font-size: 1.05rem; }
+  .lcard p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .lcard .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #4f46e5; color: #fff; font-family: 'Fredoka', sans-serif; font-size: .9rem; margin-right: 6px; }
+  .lcard:nth-child(1) { border-color: #3730a3; background: #1e1b4b; }
+  .lcard:nth-child(2) { border-color: #78350f; background: #2a1f0a; }
+  .lcard:nth-child(3) { border-color: #166534; background: #0d2818; }
+  .lcard:nth-child(4) { border-color: #7e22ce; background: #241436; }
+  .lcard:nth-child(5) { border-color: #7f1d1d; background: #2a1215; }
+  .lcard:nth-child(6) { border-color: #075985; background: #0c2a3a; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 165px; max-width: 210px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; flex: 0 0 auto; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .98rem; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="index.html">🏠 Home</a>
+    <a href="start-here.html">📍 Start Here</a>
+    <a href="lab-map.html">🗺️ Lab Map</a>
+    <a href="lessons/00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">🗺️</span> The Lab Map</h1>
+    <p class="sub">Every computer, cable, tunnel, and backup in one picture. Names and numbers are placeholders — swap in your own.</p>
+  </header>
+
+  <!-- ================= BIG MAP ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Whole Neighborhood 🏘️</h2></div>
+    <p class="lead">Think of your home network as a neighborhood. The router is the front gate, each computer is a house with its own number, and the dotted lines are paths that only your devices can walk.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 760" role="img" aria-label="Detailed lab map: internet cloud with CGNAT at top; router below it; desktop PC on the left and UGREEN NAS on the right connected to the router; a ProtonVPN exit cloud connected to the NAS; a tailnet bubble at the bottom linking phone, tablet, and laptop to the NAS and desktop; backup drive and GitHub copies shown with dotted arrows.">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233a"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+          <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4ade80"/></marker>
+          <marker id="arrRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#f87171"/></marker>
+        </defs>
+        <rect width="900" height="760" rx="20" fill="url(#bg)"/>
+
+        <!-- legend box -->
+        <g font-family="Nunito, sans-serif" font-size="12" font-weight="700">
+          <rect x="16" y="14" width="292" height="96" rx="14" fill="#16233add" stroke="#334155" stroke-width="2"/>
+          <line x1="30" y1="36" x2="66" y2="36" stroke="#cbd5e1" stroke-width="4"/><text x="76" y="40" fill="#cbd5e1">Home network (LAN)</text>
+          <line x1="30" y1="58" x2="66" y2="58" stroke="#818cf8" stroke-width="4" stroke-dasharray="9 7"/><text x="76" y="62" fill="#c7d2fe">Tailnet secret tunnel</text>
+          <line x1="30" y1="80" x2="66" y2="80" stroke="#4ade80" stroke-width="4" stroke-dasharray="3 6"/><text x="76" y="84" fill="#86efac">Backup copy</text>
+          <line x1="30" y1="100" x2="66" y2="100" stroke="#f87171" stroke-width="4" stroke-dasharray="9 7"/><text x="76" y="104" fill="#f87171">VPN egress (torrents)</text>
+        </g>
+
+        <!-- INTERNET -->
+        <g>
+          <ellipse cx="450" cy="62" rx="112" ry="42" fill="#16233a" stroke="#64748b" stroke-width="4"/>
+          <text x="450" y="56" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="18" font-weight="700" fill="#cbd5e1">THE INTERNET</text>
+          <text x="450" y="76" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">ISP · CGNAT · no port forwards</text>
+        </g>
+        <line x1="450" y1="104" x2="450" y2="142" stroke="#94a3b8" stroke-width="4"/>
+
+        <!-- ROUTER -->
+        <g>
+          <rect x="352" y="140" width="196" height="60" rx="14" fill="#3a2f0a" stroke="#fbbf24" stroke-width="4"/>
+          <line x1="388" y1="140" x2="380" y2="122" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <line x1="512" y1="140" x2="520" y2="122" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+          <text x="450" y="166" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#fcd34d">ROUTER</text>
+          <text x="450" y="187" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#fcd34d">&lt;ROUTER_IP&gt;</text>
+          <text x="450" y="220" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">DHCP tells everyone: ask NAS for DNS</text>
+        </g>
+
+        <!-- Router to PC and NAS -->
+        <line x1="352" y1="170" x2="250" y2="170" stroke="#cbd5e1" stroke-width="4"/>
+        <line x1="250" y1="170" x2="250" y2="228" stroke="#cbd5e1" stroke-width="4"/>
+        <line x1="548" y1="170" x2="650" y2="170" stroke="#cbd5e1" stroke-width="4"/>
+        <line x1="650" y1="170" x2="650" y2="228" stroke="#cbd5e1" stroke-width="4"/>
+
+        <!-- DESKTOP -->
+        <g>
+          <rect x="30" y="230" width="440" height="208" rx="18" fill="#16233a" stroke="#7c3aed" stroke-width="5"/>
+          <text x="50" y="262" font-family="Fredoka, Nunito, sans-serif" font-size="17" font-weight="700" fill="#a78bfa">🛠️ DESKTOP WORKSHOP</text>
+          <text x="50" y="284" font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#94a3b8">&lt;DESKTOP_IP&gt; · CachyOS · RTX 3060 Ti</text>
+          <g font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#cbd5e1">
+            <rect x="48" y="298" width="128" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="112" y="318" text-anchor="middle">🎞️ Plex</text>
+            <rect x="186" y="298" width="150" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="261" y="318" text-anchor="middle">📚 Sonarr/Radarr</text>
+            <rect x="346" y="298" width="108" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="400" y="318" text-anchor="middle">🖼️ Immich</text>
+            <rect x="48" y="336" width="128" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="112" y="356" text-anchor="middle">🌿 Gitea</text>
+            <rect x="186" y="336" width="150" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="261" y="356" text-anchor="middle">🤖 Ollama (tailnet)</text>
+            <rect x="346" y="336" width="108" height="30" rx="10" fill="#2e1f6b" stroke="#7c3aed" stroke-width="2"/><text x="400" y="356" text-anchor="middle">🎮 Sunshine</text>
+          </g>
+          <text x="50" y="396" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">Also: Navidrome · Audiobookshelf · Shoko · Suwayomi</text>
+          <text x="50" y="418" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">Mounts NAS over CIFS + NFS · 16 TB backup drive</text>
+        </g>
+
+        <!-- NAS -->
+        <g>
+          <rect x="490" y="230" width="380" height="208" rx="18" fill="#16233a" stroke="#2dd4bf" stroke-width="5"/>
+          <text x="510" y="262" font-family="Fredoka, Nunito, sans-serif" font-size="17" font-weight="700" fill="#2dd4bf">🗄️ NAS WAREHOUSE</text>
+          <text x="510" y="284" font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#94a3b8">&lt;NAS_IP&gt; · UGREEN DXP4800 · 7.5 GiB RAM</text>
+          <g font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#cbd5e1">
+            <rect x="506" y="298" width="120" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="566" y="318" text-anchor="middle">🕳️ Tailscale</text>
+            <rect x="636" y="298" width="110" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="691" y="318" text-anchor="middle">🛡️ AdGuard</text>
+            <rect x="756" y="298" width="100" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="806" y="318" text-anchor="middle">🔑 Vault</text>
+            <rect x="506" y="336" width="120" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="566" y="356" text-anchor="middle">🧲 qBittorrent</text>
+            <rect x="636" y="336" width="110" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="691" y="356" text-anchor="middle">📊 Scrutiny</text>
+            <rect x="756" y="336" width="100" height="30" rx="10" fill="#134e4a" stroke="#14b8a6" stroke-width="2"/><text x="806" y="356" text-anchor="middle">☁️ Nextcloud</text>
+          </g>
+          <text x="510" y="396" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">RAID 5 · 3 × 12 TB drives · shared folders /media, /appdata</text>
+          <text x="510" y="418" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">Nightly Kopia snapshots → NAS backup folder</text>
+        </g>
+
+        <!-- LAN link PC-NAS -->
+        <line x1="470" y1="330" x2="488" y2="330" stroke="#cbd5e1" stroke-width="4"/>
+
+        <!-- PROTON VPN -->
+        <g>
+          <rect x="650" y="468" width="220" height="78" rx="16" fill="#2a1215" stroke="#f87171" stroke-width="4"/>
+          <text x="760" y="498" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#fca5a5">🔒 PROTONVPN EXIT</text>
+          <text x="760" y="518" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#fecaca">gluetun wraps qBittorrent</text>
+          <text x="760" y="534" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#fecaca">kill switch · no leaks</text>
+        </g>
+        <path d="M760 440 C 760 448, 760 452, 760 466" fill="none" stroke="#f87171" stroke-width="4" stroke-dasharray="9 7" marker-end="url(#arrRed)"/>
+
+        <!-- BACKUP DRIVE / GITHUB -->
+        <g>
+          <rect x="34" y="468" width="230" height="78" rx="16" fill="#0d2818" stroke="#4ade80" stroke-width="4"/>
+          <text x="149" y="498" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#86efac">🧰 BACKUP DRIVE</text>
+          <text x="149" y="518" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#bbf7d0">16 TB external · configs tar</text>
+          <text x="149" y="534" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#bbf7d0">weekly recovery bundle → NAS</text>
+        </g>
+        <path d="M149 440 C 149 448, 149 452, 149 466" fill="none" stroke="#4ade80" stroke-width="4" stroke-dasharray="3 6" marker-end="url(#arrGreen)"/>
+
+        <!-- TAILNET BUBBLE -->
+        <g>
+          <rect x="30" y="576" width="840" height="164" rx="24" fill="#1e1b4b" stroke="#818cf8" stroke-width="4" stroke-dasharray="10 8"/>
+          <text x="450" y="604" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="16" font-weight="700" fill="#c7d2fe">🕳️ THE TAILNET · 100.x.x.x secret tunnel · works from anywhere</text>
+          <g font-family="Nunito, sans-serif" font-weight="800" fill="#cbd5e1">
+            <rect x="64" y="622" width="130" height="88" rx="16" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+            <text x="129" y="656" text-anchor="middle" font-size="26">📱</text><text x="129" y="680" text-anchor="middle" font-size="12">phone (cellular)</text><text x="129" y="696" text-anchor="middle" font-size="11" fill="#94a3b8">Tailscale app</text>
+
+            <rect x="290" y="622" width="150" height="88" rx="16" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+            <text x="365" y="656" text-anchor="middle" font-size="26">💻</text><text x="365" y="680" text-anchor="middle" font-size="12">laptop (café)</text><text x="365" y="696" text-anchor="middle" font-size="11" fill="#94a3b8">MagicDNS name</text>
+
+            <rect x="590" y="622" width="130" height="88" rx="16" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+            <text x="655" y="656" text-anchor="middle" font-size="26">📟</text><text x="655" y="680" text-anchor="middle" font-size="12">Steam Deck</text><text x="655" y="696" text-anchor="middle" font-size="11" fill="#94a3b8">game streaming</text>
+          </g>
+          <!-- dashed stubs pointing up toward PC and NAS (kept short so they don't cross the boxes) -->
+          <path d="M250 576 L 250 552" fill="none" stroke="#818cf8" stroke-width="4" stroke-dasharray="9 7"/>
+          <path d="M720 576 L 720 552" fill="none" stroke="#818cf8" stroke-width="4" stroke-dasharray="9 7"/>
+          <text x="262" y="566" text-anchor="start" font-family="Nunito, sans-serif" font-size="11" font-weight="800" fill="#c7d2fe">to desktop ↑</text>
+          <text x="708" y="566" text-anchor="end" font-family="Nunito, sans-serif" font-size="11" font-weight="800" fill="#c7d2fe">to NAS ↑</text>
+        </g>
+      </svg>
+      <figcaption>Solid lines stay inside your house. Dashed lines cross the internet, but only through the encrypted tailnet — nobody can knock on your front gate.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= LEGEND ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>Reading the Map 🔍</h2></div>
+    <p class="lead">Six pieces, one at a time.</p>
+    <div class="legend-grid">
+      <div class="lcard"><h3><span class="num">1</span>The Internet &amp; CGNAT</h3><p>Your provider puts many homes behind one shared address. Good news: nobody can connect in. Bad news: you can't open a door — so you use a tunnel instead.</p></div>
+      <div class="lcard"><h3><span class="num">2</span>The Router</h3><p>The street's front gate. It hands out <code>192.168.0.x</code> addresses and tells every device: "for names, ask the NAS."</p></div>
+      <div class="lcard"><h3><span class="num">3</span>The Desktop</h3><p>Your workshop with the GPU. It runs the services that need muscle: Plex transcoding, photo recognition, local AI, game streaming.</p></div>
+      <div class="lcard"><h3><span class="num">4</span>The NAS</h3><p>The always-on warehouse. Big RAID 5 storage, DNS ad blocking, the password vault, and quiet background jobs.</p></div>
+      <div class="lcard"><h3><span class="num">5</span>The VPN Exit</h3><p>Only torrent traffic leaves through ProtonVPN via gluetun. If the VPN drops, the kill switch cuts the connection — nothing leaks.</p></div>
+      <div class="lcard"><h3><span class="num">6</span>The Tailnet</h3><p>A private club of your devices, wherever they are. Phones, laptops, and handhelds join it and reach home as if they were sitting on the couch.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW A PACKET WALKS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>How a Packet Walks the Map 🚶</h2></div>
+    <p class="lead">Follow one request from your phone on cellular to your password vault on the NAS.</p>
+    <div class="steps">
+      <div class="step"><span class="icon">📱</span><h3>1. Leave the phone</h3><p>You open <code>https://&lt;vault&gt;.&lt;tailnet&gt;.ts.net</code>. The phone sees a tailnet name.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🕳️</span><h3>2. Enter the tunnel</h3><p>Tailscale picks the NAS's <code>100.x</code> address and encrypts everything end to end.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🔓</span><h3>3. Exit at the NAS</h3><p>The packet appears on the NAS's tunnel interface. Tailscale Serve forwards it to the vault.</p></div>
+      <div class="arrow">➡️</div>
+      <div class="step"><span class="icon">🔑</span><h3>4. Vault answers</h3><p>Vaultwarden replies on its local port; the answer rides the same tunnel back.</p></div>
+    </div>
+    <div class="callout green">
+      <strong>Notice what never happened:</strong> no port was opened on the router, no public address was needed, and the café's Wi-Fi never saw the password.
+    </div>
+    <div class="callout">
+      <strong>Numbers and doors are deliberately left out.</strong> This repo uses <code>&lt;NAS_IP&gt;</code>, <code>&lt;DESKTOP_IP&gt;</code>, and <code>&lt;TAILNET&gt;</code> instead of real addresses, and it does <em>not</em> publish which port each service listens on — a public map shouldn't tell anyone which doors are open where.
+    </div>
+  </section>
+
+  <!-- ================= WORD DECODER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">Map words, plain meanings.</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>LAN</td><td>Local Area Network — the street inside your house.</td></tr>
+        <tr><td>CGNAT</td><td>The ISP's shared front door; blocks strangers from starting connections to you.</td></tr>
+        <tr><td>Tailnet</td><td>The private club of your own devices connected through Tailscale.</td></tr>
+        <tr><td>MagicDNS</td><td>Tailscale's phonebook: machine names instead of memorizing <code>100.x</code> numbers.</td></tr>
+        <tr><td>Tailscale Serve</td><td>A helper that gives a local service a real HTTPS name inside your tailnet.</td></tr>
+        <tr><td>gluetun</td><td>A VPN wrapper container: any app sharing its network must go out through the VPN.</td></tr>
+        <tr><td>Kill switch</td><td>"If the VPN drops, block all traffic" — so nothing leaks unprotected.</td></tr>
+        <tr><td>RAID 5</td><td>Spreading data across drives to survive one disk failure. Not a backup.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>Two computers in your house — a warehouse NAS and a workshop desktop — share a front-gate router behind a provider that blocks strangers. Your own devices reach them through an encrypted tailnet tunnel instead, and a VPN exit handles torrents separately. Backups make separate copies so a bad day never becomes a disaster.</p>
+  </div>
+
+  <div class="nextprev">
+    <a href="start-here.html">← You Are Here</a>
+    <a href="lessons/00-what-is-a-homelab.html">Next: Lesson 0 — What is a homelab? →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

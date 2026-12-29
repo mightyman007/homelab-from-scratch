@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNS &amp; AdGuard — Explained with Pictures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 640px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 165px; max-width: 210px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; transition: transform .15s ease, box-shadow .15s ease; }
+  .step:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .step:nth-child(4n+1) { border-color: #3730a3; background: #1e1b4b; }
+  .step:nth-child(4n+3) { border-color: #78350f; background: #2a1f0a; }
+  .step:nth-child(4n+5) { border-color: #166534; background: #0d2818; }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; flex: 0 0 auto; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  .bouncer { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: center; background: #0d2818; border: 3px solid #166534; border-radius: 22px; padding: 22px; }
+  .bouncer .who { text-align: center; font-size: 3.4rem; animation: bob 3s ease-in-out infinite; }
+  .guestlist { flex: 1 1 280px; max-width: 480px; background: #16233a; border-radius: 16px; border: 3px dashed #4ade80; padding: 12px 18px; }
+  .guestlist h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 6px; color: #86efac; font-size: 1.1rem; }
+  .guestlist ul { list-style: none; margin: 0; padding: 0; }
+  .guestlist li { padding: 5px 0; border-bottom: 1px dashed #263449; font-size: 1rem; }
+  .guestlist li:last-child { border-bottom: 0; }
+  .guestlist .no { color: #f87171; font-weight: 700; }
+  .guestlist .yes { color: #4ade80; font-weight: 700; }
+
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .layer { width: min(100%, 560px); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; border: 3px solid transparent; box-shadow: 0 4px 0 #00000055; }
+  .layer .big { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
+  .layer strong { font-family: 'Fredoka', sans-serif; display: block; font-size: 1.05rem; }
+  .layer.l1 { background: #16324a; border-color: #38bdf8; }
+  .layer.l2 { background: #3a2f0a; border-color: #facc15; width: min(100%, 500px); }
+  .layer.l3 { background: #2a1f5e; border-color: #a78bfa; width: min(100%, 440px); }
+  .stack .down { font-size: 1.5rem; color: #94a3b8; line-height: 1; margin: 4px 0; }
+
+  .watch-grid { display: grid; gap: 16px; }
+  .watch-item { background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 14px 16px; }
+  details.player summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); font-size: 1.02rem; }
+  details.player summary::-webkit-details-marker { display: none; }
+  details.player .play { background: #ef4444; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+  details.player .chan { color: var(--muted); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .88rem; margin-left: auto; }
+  .vwrap { position: relative; padding-top: 56.25%; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  .vwrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-link { display: inline-block; margin-top: 8px; font-weight: 800; color: var(--indigo); font-size: .92rem; }
+  .watch-for { margin: 6px 0 0; font-size: .95rem; color: var(--muted); }
+
+  .lab-box { background: #060b14; color: #e2e8f0; border: 2px solid #1e293b; border-radius: 18px; padding: 16px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-x: auto; line-height: 1.6; margin: 12px 0 0; }
+  .lab-box .c { color: #94a3b8; }
+  .todo { list-style: none; padding: 0; margin: 14px 0 0; }
+  .todo li { padding: 6px 0 6px 30px; position: relative; }
+  .todo li::before { content: "☐"; position: absolute; left: 4px; font-size: 1.15rem; color: var(--indigo); }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .callout.red { background: #2a1215; border-color: #7f1d1d; }
+
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .98rem; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; white-space: nowrap; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+  .glossary code { background: #334155; border-radius: 6px; padding: 1px 6px; font-size: .9em; }
+
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  .takeaway .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 18px; font-size: .98rem; }
+  .takeaway .pill { background: #ffffff22; border: 2px solid #ffffff44; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="../index.html">🏠 Home</a>
+    <a href="../start-here.html">📍 Start Here</a>
+    <a href="../lab-map.html">🗺️ Lab Map</a>
+    <a href="00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="../projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="../videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">📖</span> DNS &amp; AdGuard, Explained</h1>
+    <p class="sub">The internet runs on names, and one friendly clerk in your house answers every name question — and quietly blocks the junk.</p>
+  </header>
+
+  <!-- ================= 1. BIG IDEA ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Big Idea: The Internet's Phonebook 📖</h2></div>
+    <p class="lead">Computers don't actually use names like <code>example.com</code>. They use numbers. <strong>DNS</strong> (Domain Name System) is the phonebook that turns the name you typed into the number the computer needs.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 380" role="img" aria-label="A laptop asks the phonebook clerk: what is the number for example.com? The clerk looks in the big book and answers 93.184.216.34. The laptop then connects to that house.">
+        <defs>
+          <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+        </defs>
+        <rect width="900" height="380" rx="20" fill="url(#sky5)"/>
+        <rect y="290" width="900" height="90" fill="#166534"/>
+
+        <!-- Laptop -->
+        <g>
+          <rect x="50" y="120" width="170" height="110" rx="12" fill="#cbd5e1"/>
+          <rect x="62" y="132" width="146" height="78" rx="6" fill="#16233a"/>
+          <text x="135" y="176" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#cbd5e1">example.com</text>
+          <rect x="36" y="230" width="198" height="14" rx="6" fill="#cbd5e1"/>
+          <text x="135" y="274" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#bfdbfe">You type a name</text>
+        </g>
+
+        <!-- Question bubble -->
+        <g>
+          <rect x="262" y="76" width="250" height="54" rx="20" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+          <text x="387" y="100" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#c7d2fe">"What's the number for</text>
+          <text x="387" y="119" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="#c7d2fe">example.com?"</text>
+        </g>
+        <!-- Answer bubble -->
+        <g>
+          <rect x="262" y="160" width="250" height="44" rx="20" fill="#3a2f0a" stroke="#fbbf24" stroke-width="3"/>
+          <text x="387" y="187" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#fcd34d">→ 93.184.216.34</text>
+        </g>
+        <path d="M222 160 C 240 160, 245 120, 260 110" fill="none" stroke="#818cf8" stroke-width="3" class="pipe-dash"/>
+        <path d="M260 182 C 245 182, 240 190, 224 190" fill="none" stroke="#fbbf24" stroke-width="3" class="pipe-dash"/>
+
+        <!-- Phonebook clerk -->
+        <g>
+          <rect x="560" y="90" width="280" height="200" rx="20" fill="#16233a" stroke="#818cf8" stroke-width="5"/>
+          <text x="700" y="132" text-anchor="middle" font-size="52">🧑‍🏫</text>
+          <text x="700" y="170" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="18" font-weight="700" fill="#c7d2fe">THE PHONEBOOK CLERK</text>
+          <text x="700" y="196" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#94a3b8">Looks up the big book,</text>
+          <text x="700" y="216" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#94a3b8">then tells you the number</text>
+          <text x="700" y="244" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">(this is "DNS")</text>
+        </g>
+
+        <!-- Connect to number -->
+        <g>
+          <rect x="80" y="318" width="740" height="44" rx="14" fill="#0d2818" stroke="#4ade80" stroke-width="3"/>
+          <text x="450" y="346" text-anchor="middle" font-family="Nunito, sans-serif" font-size="14" font-weight="800" fill="#86efac">Now the laptop connects to the number 93.184.216.34 — the actual house 🏠</text>
+        </g>
+      </svg>
+      <figcaption>You type a name; the DNS clerk looks it up and hands back the number, then you connect to the number.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= 2. WHY ADS VANISH ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>Why Ads Vanish 🛡️</h2></div>
+    <p class="lead">Your <strong>AdGuard Home</strong> runs where the clerk sits. It keeps a <strong>blocklist</strong> — a list of known ad and tracker names. If you ask for a name on the list, the clerk answers with <code>0.0.0.0</code>, which basically means "nowhere." The ad never loads, and the page just doesn't show it.</p>
+    <div class="bouncer">
+      <div class="who">🛡️</div>
+      <div class="guestlist">
+        <h3>📋 AdGuard's Blocklist</h3>
+        <ul>
+          <li><span class="no">❌</span> <code>doubleclick.net</code> → answers <code>0.0.0.0</code> (nowhere)</li>
+          <li><span class="no">❌</span> <code>ads.example.com</code> → answers <code>0.0.0.0</code> (nowhere)</li>
+          <li><span class="yes">✅</span> <code>example.com</code> → real number, page loads fine</li>
+          <li><span class="yes">✅</span> <code>github.com</code> → real number, page loads fine</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:20px;margin-bottom:0;">
+      That's the whole trick: <strong>block the ad's phone number, not the page.</strong> It works for every device that asks this clerk — phones, tablets, TVs, laptops — with no app installed on each one.
+    </p>
+  </section>
+
+  <!-- ================= 3. TWO ROADS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>Two Roads to the Clerk 🛣️</h2></div>
+    <p class="lead">Devices need to know to ask <em>your</em> clerk instead of their default one. Your lab uses two paths so it works both at home and away.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Top path: at home, the router DHCP tells laptops and phones to ask the NAS for DNS using the placeholder NAS IP. Bottom path: away from home, the Tailscale tunnel sends DNS queries to the NAS tailnet address because Tailscale overrides local DNS.">
+        <rect width="900" height="430" rx="20" fill="#0f172a"/>
+        <!-- TOP PATH -->
+        <rect x="20" y="18" width="860" height="185" rx="18" fill="#2a1f0a" stroke="#fbbf24" stroke-width="3"/>
+        <text x="44" y="48" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#fcd34d">🏠 AT HOME — the router tells everyone where the phonebook is</text>
+        <g font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#cbd5e1">
+          <rect x="54" y="80" width="140" height="60" rx="14" fill="#16233a" stroke="#fbbf24" stroke-width="3"/>
+          <text x="124" y="106" text-anchor="middle">Router / DHCP</text><text x="124" y="126" text-anchor="middle" font-size="11" fill="#94a3b8">"DNS = &lt;NAS_IP&gt;"</text>
+
+          <rect x="330" y="72" width="170" height="76" rx="14" fill="#16233a" stroke="#64748b" stroke-width="3"/>
+          <text x="415" y="98" text-anchor="middle">💻 Laptop on Wi-Fi</text><text x="415" y="118" text-anchor="middle" font-size="11" fill="#94a3b8">asks for example.com</text><text x="415" y="134" text-anchor="middle" font-size="11" fill="#94a3b8">on port 53</text>
+
+          <rect x="640" y="70" width="200" height="80" rx="14" fill="#134e4a" stroke="#2dd4bf" stroke-width="3"/>
+          <text x="740" y="98" text-anchor="middle">🗄️ NAS · AdGuard</text><text x="740" y="118" text-anchor="middle" font-size="11" fill="#94a3b8">&lt;NAS_IP&gt;:53</text><text x="740" y="134" text-anchor="middle" font-size="11" fill="#94a3b8">answers the phonebook</text>
+        </g>
+        <line x1="196" y1="112" x2="326" y2="112" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 6"/>
+        <line x1="502" y1="112" x2="636" y2="112" stroke="#2dd4bf" stroke-width="4"/>
+        <text x="568" y="100" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="800" fill="#2dd4bf">port 53</text>
+
+        <!-- BOTTOM PATH -->
+        <rect x="20" y="220" width="860" height="192" rx="18" fill="#1e1b4b" stroke="#818cf8" stroke-width="3"/>
+        <text x="44" y="250" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#c7d2fe">📱 AWAY FROM HOME — Tailscale carries DNS through the secret tunnel</text>
+        <g font-family="Nunito, sans-serif" font-size="13" font-weight="800" fill="#cbd5e1">
+          <rect x="54" y="282" width="140" height="68" rx="14" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+          <text x="124" y="308" text-anchor="middle">📱 Phone</text><text x="124" y="328" text-anchor="middle" font-size="11" fill="#94a3b8">on cellular</text>
+
+          <rect x="240" y="286" width="130" height="60" rx="14" fill="#16233a" stroke="#818cf8" stroke-width="3"/>
+          <text x="305" y="310" text-anchor="middle">🕳️ Tailnet</text><text x="305" y="330" text-anchor="middle" font-size="11" fill="#94a3b8">Override local DNS</text>
+
+          <rect x="430" y="282" width="190" height="68" rx="14" fill="#134e4a" stroke="#2dd4bf" stroke-width="3"/>
+          <text x="525" y="306" text-anchor="middle">🗄️ NAS · AdGuard</text><text x="525" y="326" text-anchor="middle" font-size="11" fill="#94a3b8">tailnet address :53</text>
+
+          <rect x="672" y="282" width="180" height="68" rx="14" fill="#2e1f6b" stroke="#7c3aed" stroke-width="3"/>
+          <text x="762" y="306" text-anchor="middle">☁️ Upstream 🔒</text><text x="762" y="326" text-anchor="middle" font-size="11" fill="#94a3b8">Cloudflare / Quad9 DoH</text>
+        </g>
+        <line x1="198" y1="316" x2="236" y2="316" stroke="#818cf8" stroke-width="4"/>
+        <line x1="374" y1="316" x2="426" y2="316" stroke="#818cf8" stroke-width="4" stroke-dasharray="8 6"/>
+        <line x1="624" y1="316" x2="668" y2="316" stroke="#7c3aed" stroke-width="4" stroke-dasharray="8 6"/>
+        <text x="450" y="392" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="800" fill="#94a3b8">Both paths end at the same clerk — so ads stay blocked whether you're on the couch or on a bus.</text>
+      </svg>
+      <figcaption>At home the router points devices at the NAS. Away from home, Tailscale points them at the NAS through the encrypted tunnel.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= 4. WHO PHONEBOOKS THE PHONEBOOK ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>Who Does the Clerk Ask? ☁️🔒</h2></div>
+    <p class="lead">The clerk can't memorize every website on Earth. For names not on the blocklist, AdGuard forwards the question <strong>upstream</strong> — to Cloudflare and Quad9, using an encrypted lookup called <strong>DNS-over-HTTPS (DoH)</strong> so the ISP can't read the questions either.</p>
+    <div class="stack">
+      <div class="layer l1"><span class="big">📱</span><div><strong>Your device</strong>"What's the number for <code>example.com</code>?"</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l2"><span class="big">🛡️</span><div><strong>AdGuard on the NAS</strong>Checks blocklist. Blocked → <code>0.0.0.0</code>. Allowed → ask upstream.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l3"><span class="big">🔒</span><div><strong>Encrypted DoH to Cloudflare + Quad9</strong>The real answer comes back, locked the whole way.</div></div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <strong>Why the NAS itself asks 1.1.1.1 instead of itself:</strong> if AdGuard's own DNS question went back to AdGuard, it would be a phonebook asking itself for directions — a loop. So the NAS points at a plain upstream and skips the trick.
+    </div>
+  </section>
+
+  <!-- ================= 5. REAL-WORLD GOTCHAS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">5</div><h2>Three Real Gotchas 🧩</h2></div>
+    <p class="lead">These are the exact things that tripped up this lab, so you can skip the headache.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="icon">🎯</span>
+        <h3>Two doors, not all doors</h3>
+        <p>AdGuard is told to listen only on the LAN address and the tailnet address — <strong>not</strong> <code>0.0.0.0</code> — because the NAS's own built-in resolver already owns <code>127.0.0.1:53</code>. Binding all doors causes a collision.</p>
+      </div>
+      <div class="arrow">➕</div>
+      <div class="step">
+        <span class="icon">🔄</span>
+        <h3>Tailnet addresses can change</h3>
+        <p>A tailnet IP is like a phone number that can be reassigned. If the NAS's <code>100.x</code> changes, AdGuard's bind list breaks. That's why clients should use <strong>names</strong> (MagicDNS), not raw numbers.</p>
+      </div>
+      <div class="arrow">➡️</div>
+      <div class="step">
+        <span class="icon">🛟</span>
+        <h3>Keep a backup phonebook</h3>
+        <p>The router hands out two DNS servers: the NAS first, a public one second. If the NAS is down, the internet still works — ads just come back for a while.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. WATCH ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">▶</div><h2>Watch It Click Into Place</h2></div>
+    <p class="lead">One video on AdGuard itself, and one on making local DNS work from anywhere via Tailscale.</p>
+    <div class="watch-grid">
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> Block stupid Ads and manage DNS // AdguardHome Tutorial <span class="chan">Christian Lempa</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/Xr4WMJx3bfQ?rel=0&amp;modestbranding=1" title="Block stupid Ads and manage DNS AdguardHome Tutorial" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=Xr4WMJx3bfQ" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> how a blocklist entry turns a name into <code>0.0.0.0</code> — the exact same trick your NAS is doing right now.</p>
+      </div>
+      <div class="watch-item">
+        <details class="player">
+          <summary><span class="play">▶</span> Tailscale DNS: Take your Local Domains with you NOW <span class="chan">Thomas Wilde</span></summary>
+          <div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/vOFI4_qMfd4?rel=0&amp;modestbranding=1" title="Tailscale DNS Take your Local Domains with you NOW" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        </details>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=vOFI4_qMfd4" target="_blank" rel="noopener">Open on YouTube ↗</a>
+        <p class="watch-for"><strong>Watch for:</strong> the "Global nameserver + Override local DNS" setting in the Tailscale admin console — that's the away-from-home path in your lab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. TRY IT ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🛠️</div><h2>Try It on Your Lab</h2></div>
+    <p class="lead">Ask the phonebook two questions — one blocked ad name, one normal site — and watch the difference.</p>
+    <pre class="lab-box"><span class="c"># Ask AdGuard (over the tailnet) for a known ad domain</span>
+dig @&lt;TAILNET_IP&gt; doubleclick.net
+
+<span class="c"># Expected: an ANSWER of 0.0.0.0  (the clerk says "nowhere")</span>
+
+<span class="c"># Ask for a normal site</span>
+dig @&lt;TAILNET_IP&gt; example.com
+
+<span class="c"># Expected: NOERROR with one or more real addresses</span>
+
+<span class="c"># Same question, sent to the LAN address instead</span>
+dig @&lt;NAS_IP&gt; doubleclick.net</pre>
+    <ul class="todo">
+      <li>Done when: <code>doubleclick.net</code> returns <code>0.0.0.0</code> and <code>example.com</code> returns a real address.</li>
+      <li>Done when: you open AdGuard's query log at <code>http://&lt;NAS_IP&gt;:&lt;PORT&gt;</code> (use the port your compose file shows) and can see those two lookups listed.</li>
+      <li>Bonus: turn Wi-Fi off on your phone (use cellular), open a website, and refresh the query log — your phone's lookups should appear there too, arriving through the tailnet.</li>
+    </ul>
+    <div class="callout green">
+      <strong>Safe to run.</strong> <code>dig</code> only asks questions; it doesn't change your DNS settings.
+    </div>
+  </section>
+
+  <!-- ================= 8. WORD DECODER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🔎</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">When people talk about DNS, here's what they really mean:</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>DNS</td><td>The internet's phonebook: turns names into number addresses.</td></tr>
+        <tr><td>Resolver</td><td>The clerk who answers DNS questions — here, AdGuard Home on the NAS.</td></tr>
+        <tr><td>Record (A / AAAA)</td><td>A phonebook entry: which IPv4 / IPv6 number belongs to this name.</td></tr>
+        <tr><td>Query</td><td>One question: "What's the number for this name?"</td></tr>
+        <tr><td>Upstream</td><td>Who the clerk asks when it doesn't know the answer itself.</td></tr>
+        <tr><td>DoH / DoT</td><td>Encrypted DNS: the question and answer travel locked, so the ISP can't read them.</td></tr>
+        <tr><td>Blocklist</td><td>Names that should always answer <code>0.0.0.0</code> ("nowhere").</td></tr>
+        <tr><td>0.0.0.0</td><td>"Nowhere" — the answer given to blocked ad/tracker names.</td></tr>
+        <tr><td>DHCP</td><td>The router handing each device its address and telling it which DNS server to use.</td></tr>
+        <tr><td>Global nameserver</td><td>Tailscale's setting that tells your devices which DNS server to use over the tunnel.</td></tr>
+        <tr><td>Override local DNS</td><td>Tailscale's "ignore the café's DNS and ask my own clerk instead" switch.</td></tr>
+        <tr><td>DNS rebinding protection</td><td>A router safety feature that blocks names resolving to local addresses — can make some local hostnames "Indirect."</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>DNS is the phonebook that turns names into addresses. Your AdGuard Home on the NAS is the clerk: at home the router points devices at it, away from home Tailscale carries the questions through the secret tunnel, and blocked ad names always get the answer "nowhere."</p>
+    <div class="row">
+      <span class="pill">📖 DNS = phonebook</span>
+      <span class="pill">🛡️ AdGuard = clerk with a blocklist</span>
+      <span class="pill">⛔ 0.0.0.0 = nowhere</span>
+      <span class="pill">🏠 LAN path</span>
+      <span class="pill">🕳️ Tailnet path</span>
+      <span class="pill">🔒 DoH upstream</span>
+    </div>
+  </div>
+
+  <div class="nextprev">
+    <a href="01-ips-subnets-ports.html">← Lesson 1: IPs, Subnets &amp; Ports</a>
+    <a href="../projects/00-first-week-fixes.html">Next: Project — First Week Fixes →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

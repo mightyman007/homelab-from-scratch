@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are Here — Your Homelab, Explained from Zero</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 660px; }
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .steps { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; justify-content: center; }
+  .step { flex: 1 1 165px; max-width: 210px; background: #16233a; border-radius: 20px; padding: 18px 14px; text-align: center; border: 3px solid #263449; transition: transform .15s ease, box-shadow .15s ease; }
+  .step:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; }
+  .step .icon { font-size: 2.4rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .step h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.08rem; color: var(--indigo-dark); }
+  .step p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .step:nth-child(4n+1) { border-color: #3730a3; background: #1e1b4b; }
+  .step:nth-child(4n+3) { border-color: #78350f; background: #2a1f0a; }
+  .step:nth-child(4n+5) { border-color: #166534; background: #0d2818; }
+  .arrow { align-self: center; font-size: 1.6rem; color: #94a3b8; flex: 0 0 auto; }
+  @media (max-width: 640px) { .arrow { display: none; } }
+
+  .stack { display: flex; flex-direction: column; align-items: center; }
+  .layer { width: min(100%, 560px); border-radius: 20px; padding: 14px 22px; display: flex; align-items: center; gap: 14px; border: 3px solid transparent; box-shadow: 0 4px 0 #00000055; }
+  .layer .big { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
+  .layer strong { font-family: 'Fredoka', sans-serif; display: block; font-size: 1.05rem; }
+  .layer.l1 { background: #16324a; border-color: #38bdf8; }
+  .layer.l2 { background: #3a2f0a; border-color: #facc15; width: min(100%, 500px); }
+  .layer.l3 { background: #2a1f5e; border-color: #a78bfa; width: min(100%, 440px); }
+  .layer.l4 { background: #0d3321; border-color: #4ade80; width: min(100%, 380px); }
+  .stack .down { font-size: 1.5rem; color: #94a3b8; line-height: 1; margin: 4px 0; }
+
+  .bars { display: flex; flex-direction: column; gap: 18px; }
+  .bar-row { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; }
+  .bar-label { font-family: 'Fredoka', sans-serif; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+  .bar-label .em { font-size: 1.7rem; }
+  .bar-track { background: #16233a; border-radius: 999px; height: 34px; overflow: hidden; border: 2px solid #263449; }
+  .bar-fill { height: 100%; border-radius: 999px; display: flex; align-items: center; padding-left: 14px; color: #fff; font-weight: 800; font-size: .9rem; white-space: nowrap; animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; }
+  .bar-fill.small { width: 22%; min-width: 190px; background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .bar-fill.big { width: 92%; background: linear-gradient(90deg, #f97316, #ef4444); }
+  @keyframes grow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
+
+  .glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 1rem; }
+  .glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .98rem; }
+  .glossary td { background: #16233a; padding: 12px 14px; }
+  .glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; }
+  .glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .pillrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .pillrow a { background: #1e1b4b; border: 2px solid #3730a3; color: var(--indigo-dark); border-radius: 999px; padding: 8px 16px; font-weight: 800; text-decoration: none; font-size: .93rem; }
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  .takeaway .row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 18px; font-size: .98rem; }
+  .takeaway .pill { background: #ffffff22; border: 2px solid #ffffff44; border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+  .packet { animation: packetmove 3.4s linear infinite; }
+  @keyframes packetmove { 0% { transform: translateX(0); opacity: 0; } 8%, 92% { opacity: 1; } 100% { transform: translateX(270px); opacity: 0; } }
+  .bob { animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="index.html">🏠 Home</a>
+    <a href="start-here.html">📍 Start Here</a>
+    <a href="lab-map.html">🗺️ Lab Map</a>
+    <a href="lessons/00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">📍</span> You Are Here</h1>
+    <p class="sub">Your whole homelab explained from zero — as if you've never seen a server, a network, or a container before. At the end you'll know exactly what every box is doing and which page to open next.</p>
+  </header>
+
+  <!-- ================= 1. BIG IDEA ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">1</div><h2>The Big Idea: A Tiny Internet Company in Your House</h2></div>
+    <p class="lead">Big companies rent computers in giant buildings to store your photos, stream your movies, and keep your passwords. A homelab is the same thing — scaled down to a <strong>tiny company that runs inside your house</strong>, with two computers and one router doing all the jobs.</p>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Your house contains a NAS warehouse and a desktop workshop. A router is the front gate to the internet cloud. A dashed secret tunnel lets a phone reach the NAS and desktop from anywhere.">
+        <defs>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="tun2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#818cf8"/><stop offset="0.5" stop-color="#6366f1"/><stop offset="1" stop-color="#818cf8"/>
+          </linearGradient>
+        </defs>
+        <rect width="900" height="430" rx="20" fill="url(#sky2)"/>
+        <rect y="330" width="900" height="100" fill="#166534"/>
+        <rect y="330" width="900" height="100" fill="#166534" opacity="0.35"/>
+        <g class="bob"><ellipse cx="140" cy="62" rx="42" ry="20" fill="#16233a" opacity=".9"/><ellipse cx="174" cy="52" rx="30" ry="18" fill="#16233a" opacity=".9"/></g>
+        <g class="bob" style="animation-delay:1.1s"><ellipse cx="690" cy="50" rx="38" ry="18" fill="#16233a" opacity=".85"/><ellipse cx="660" cy="43" rx="25" ry="14" fill="#16233a" opacity=".85"/></g>
+
+        <!-- Internet cloud -->
+        <g>
+          <ellipse cx="450" cy="72" rx="105" ry="46" fill="#16233a" stroke="#64748b" stroke-width="4"/>
+          <text x="450" y="66" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="19" font-weight="700" fill="#cbd5e1">THE INTERNET</text>
+          <text x="450" y="88" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13" font-weight="700" fill="#94a3b8">+ your ISP (no front door)</text>
+        </g>
+
+        <!-- Router -->
+        <g>
+          <rect x="405" y="152" width="90" height="46" rx="12" fill="#3a2f0a" stroke="#fbbf24" stroke-width="4"/>
+          <text x="450" y="181" text-anchor="middle" font-size="24">🚪</text>
+          <text x="450" y="222" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#fcd34d">Router / Front Gate</text>
+          <line x1="450" y1="118" x2="450" y2="150" stroke="#94a3b8" stroke-width="4"/>
+        </g>
+
+        <!-- The house -->
+        <polygon points="252,208 450,120 648,208" fill="#ef4444" stroke="#f87171" stroke-width="5" stroke-linejoin="round"/>
+        <rect x="270" y="204" width="360" height="140" rx="12" fill="#1e3a8a" stroke="#60a5fa" stroke-width="5"/>
+        <text x="450" y="150" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="18" font-weight="700" fill="#bfdbfe">YOUR HOUSE = THE HOMELAB</text>
+
+        <!-- NAS room -->
+        <rect x="290" y="226" width="150" height="100" rx="12" fill="#16233a" stroke="#2dd4bf" stroke-width="4"/>
+        <text x="365" y="262" text-anchor="middle" font-size="30">🗄️</text>
+        <text x="365" y="288" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#2dd4bf">NAS = WAREHOUSE</text>
+        <text x="365" y="308" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">always on · 3×12 TB</text>
+
+        <!-- Desktop room -->
+        <rect x="460" y="226" width="150" height="100" rx="12" fill="#16233a" stroke="#7c3aed" stroke-width="4"/>
+        <text x="535" y="262" text-anchor="middle" font-size="30">🛠️</text>
+        <text x="535" y="288" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#a78bfa">PC = WORKSHOP</text>
+        <text x="535" y="308" text-anchor="middle" font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">RTX 3060 Ti · muscle</text>
+
+        <!-- Phone with tunnel -->
+        <g>
+          <rect x="60" y="240" width="58" height="96" rx="12" fill="#cbd5e1"/>
+          <rect x="67" y="252" width="44" height="68" rx="6" fill="#16233a"/>
+          <text x="89" y="295" text-anchor="middle" font-size="26">📱</text>
+          <text x="89" y="358" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#bfdbfe">Your phone</text>
+        </g>
+
+        <!-- Tunnel phone -> house -->
+        <path d="M120 268 C 190 240, 210 250, 286 262" fill="none" stroke="#818cf8" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+        <path d="M124 268 C 190 242, 210 252, 284 264" fill="none" stroke="#818cf8" stroke-width="3" class="pipe-dash" stroke-linecap="round"/>
+        <text x="178" y="212" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#c7d2fe">secret tunnel</text>
+        <text x="178" y="226" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12" font-weight="700" fill="#c7d2fe">(Tailscale)</text>
+
+        <!-- Backup arrow -->
+        <g>
+          <rect x="700" y="236" width="160" height="82" rx="16" fill="#0d2818" stroke="#4ade80" stroke-width="4"/>
+          <text x="780" y="268" text-anchor="middle" font-size="28">🧰</text>
+          <text x="780" y="292" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#86efac">SAFE COPIES</text>
+          <text x="780" y="309" text-anchor="middle" font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#94a3b8">backups live separately</text>
+        </g>
+        <line x1="640" y1="278" x2="698" y2="278" stroke="#4ade80" stroke-width="4" stroke-dasharray="8 8"/>
+      </svg>
+      <figcaption>Everything in your homelab is just one of four jobs: a warehouse, a workshop, a front gate, or a safe copy.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= 2. CAST ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">2</div><h2>Meet the Cast 🤖</h2></div>
+    <p class="lead">You own exactly two computers doing server jobs — plus a router and a phone. Here's each one in plain words.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="icon">🗄️</span>
+        <h3>The NAS (Warehouse)</h3>
+        <p>A small always-on box with <strong>3 × 12 TB drives</strong> in RAID 5. It stores files, answers DNS, and runs the quiet services: password vault, ad blocker, backups.</p>
+      </div>
+      <div class="arrow">➕</div>
+      <div class="step">
+        <span class="icon">🛠️</span>
+        <h3>The Desktop (Workshop)</h3>
+        <p>A powerful CachyOS PC with an <strong>RTX 3060 Ti</strong>. It runs the heavy things that need muscle or a screen: Plex, photo search, game streaming, local AI.</p>
+      </div>
+      <div class="arrow">➕</div>
+      <div class="step">
+        <span class="icon">🚪</span>
+        <h3>The Router (Front Gate)</h3>
+        <p>Hands out addresses on your home street. Your internet provider hides it behind <strong>CGNAT</strong>, so nobody from outside can knock on your door first.</p>
+      </div>
+      <div class="arrow">➕</div>
+      <div class="step">
+        <span class="icon">🕳️</span>
+        <h3>Tailscale (Secret Tunnel)</h3>
+        <p>A mesh VPN built on <strong>WireGuard</strong>. Your phone, laptop, and tablet get a private tunnel into the house from anywhere — no ports opened.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. ONE REQUEST ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">3</div><h2>One Request's Journey 🎬</h2></div>
+    <p class="lead">You're at a café and press play on a movie. Here is the entire trip, step by step:</p>
+    <div class="steps">
+      <div class="step">
+        <span class="icon">📱📝</span>
+        <h3>1. Ask by name</h3>
+        <p>Your phone asks for <code>&lt;your-server&gt;.&lt;tailnet&gt;.ts.net</code>. Names are easier than numbers.</p>
+      </div>
+      <div class="arrow">➡️</div>
+      <div class="step">
+        <span class="icon">🕳️🔐</span>
+        <h3>2. Enter the tunnel</h3>
+        <p>Tailscale turns the name into a private <code>100.x</code> address and wraps every packet in encryption.</p>
+      </div>
+      <div class="arrow">➡️</div>
+      <div class="step">
+        <span class="icon">🛠️🎞️</span>
+        <h3>3. The workshop answers</h3>
+        <p>The request exits the tunnel at your desktop, where Plex listens on its own numbered port.</p>
+      </div>
+      <div class="arrow">➡️</div>
+      <div class="step">
+        <span class="icon">🏠📡</span>
+        <h3>4. The movie comes home</h3>
+        <p>Video streams back through the same tunnel, encrypted the whole way. The internet only sees scrambled packets.</p>
+      </div>
+    </div>
+    <div class="callout green">
+      <strong>No port forwarding.</strong> Your front gate stays shut to strangers; you just walk through your own secret tunnel. That's why this setup works even behind CGNAT.
+    </div>
+  </section>
+
+  <!-- ================= 4. WHO LIVES WHERE ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">4</div><h2>Who Lives Where 🏢</h2></div>
+    <p class="lead">In December 2026, the heavy services moved to the desktop because the NAS only has <strong>7.5 GiB of RAM</strong>. Here's the current split:</p>
+    <table class="glossary">
+      <thead><tr><th>Building</th><th>Who works there</th></tr></thead>
+      <tbody>
+        <tr><td>🗄️ NAS <code>&lt;NAS_IP&gt;</code></td><td>Tailscale tunnel · AdGuard DNS (ad blocking) · Vaultwarden (passwords) · qBittorrent behind a VPN · Scrutiny (drive health) · Nextcloud · small backup jobs</td></tr>
+        <tr><td>🛠️ Desktop <code>&lt;DESKTOP_IP&gt;</code></td><td>Plex (movies) · Sonarr / Radarr / Lidarr / Prowlarr (library helpers) · Immich (photos) · Gitea (git server) · Navidrome &amp; Audiobookshelf (music/books) · Shoko &amp; Suwayomi (anime/manga) · Ollama (local AI) · Sunshine (game streaming)</td></tr>
+        <tr><td>🚪 Router <code>&lt;ROUTER_IP&gt;</code></td><td>Gives every device its home address and tells them to ask the NAS for names (DNS)</td></tr>
+        <tr><td>📱 Your devices</td><td>Phone, tablet, laptop, Steam Deck — joined to the same secret tunnel so they can reach both buildings from anywhere</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= 5. WHY TWO BOXES ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">5</div><h2>Why Two Computers? 🧠💪</h2></div>
+    <p class="lead">A warehouse doesn't need a race car engine. A workshop doesn't need to stay open 24/7. Splitting the jobs keeps the always-on box cool and quiet, and lets the powerful box do the heavy lifting.</p>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="bar-label"><span class="em">🗄️</span> NAS (N100)</div>
+        <div class="bar-track"><div class="bar-fill small">4 cores · 7.5 GiB RAM · low power</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span class="em">🛠️</span> Desktop (RTX 3060 Ti)</div>
+        <div class="bar-track"><div class="bar-fill big">fast GPU · video transcoding · photos · AI</div></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:22px;margin-bottom:0;">
+      When too many apps squeezed into 7.5 GiB on the NAS, it started swapping and slowing down. Moving the muscle apps to the desktop fixed it — and became one of the most useful lessons in this whole lab.
+    </p>
+  </section>
+
+  <!-- ================= 6. SAFE COPIES ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">6</div><h2>Two Copies, Not One 📚</h2></div>
+    <p class="lead">Your files live on a RAID 5 array — which means "if one hard drive dies, nothing is lost." That is <strong>not a backup</strong>. A backup is a separate copy you can restore from when the whole box breaks, catches fire, or gets deleted by mistake.</p>
+    <div class="stack">
+      <div class="layer l1"><span class="big">📂</span><div><strong>1. The live data</strong>Photos, movies, configs — on the NAS and desktop, in use every day.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l2"><span class="big">📸</span><div><strong>2. Snapshots, every night</strong>Kopia copies changed files to a separate folder on the NAS. Old versions are kept.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l3"><span class="big">🧰</span><div><strong>3. Weekly recovery bundle</strong>Configs, secrets, database dumps — everything needed to rebuild the desktop.</div></div>
+      <div class="down">⬇️</div>
+      <div class="layer l4"><span class="big">☁️</span><div><strong>4. Lists off-site</strong>Library lists mirrored to GitHub, so even a total loss is documented.</div></div>
+    </div>
+    <div class="callout">
+      <strong>The missing piece:</strong> all of those copies currently live in the same house. Later in the project list you'll add a cheap off-site copy of only the irreplaceable data.
+    </div>
+  </section>
+
+  <!-- ================= 7. NEXT ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">7</div><h2>Where to Go From Here 🚶</h2></div>
+    <p class="lead">You now have the whole mental map. Next, zoom into one part at a time.</p>
+    <div class="steps">
+      <a class="step" href="lab-map.html" style="text-decoration:none;color:inherit">
+        <span class="icon">🗺️</span><h3>Read the Map</h3><p>See every box, cable, tunnel, and backup drawn on one page.</p>
+      </a>
+      <div class="arrow">➡️</div>
+      <a class="step" href="lessons/00-what-is-a-homelab.html" style="text-decoration:none;color:inherit">
+        <span class="icon">📘</span><h3>Lesson 0</h3><p>What a homelab, server, and container really are.</p>
+      </a>
+      <div class="arrow">➡️</div>
+      <a class="step" href="projects/00-first-week-fixes.html" style="text-decoration:none;color:inherit">
+        <span class="icon">🛠️</span><h3>First Week Fixes</h3><p>Five safe, free improvements on your real lab.</p>
+      </a>
+    </div>
+    <div class="pillrow">
+      <a href="lessons/00-what-is-a-homelab.html">Lesson 0: What is a homelab? →</a>
+      <a href="lessons/01-ips-subnets-ports.html">Lesson 1: IPs &amp; ports →</a>
+      <a href="lessons/02-dns-adguard.html">Lesson 2: DNS &amp; AdGuard →</a>
+    </div>
+  </section>
+
+  <!-- ================= WORD DECODER ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🔎</div><h2>Word Decoder 🔎</h2></div>
+    <p class="lead">When people talk about homelabs, here's what they really mean:</p>
+    <table class="glossary">
+      <thead><tr><th>Technical word</th><th>What it really means</th></tr></thead>
+      <tbody>
+        <tr><td>Homelab</td><td>Computers you own that run services for you — your own tiny internet company.</td></tr>
+        <tr><td>Server</td><td>Any computer that stays ready to answer requests. It's a job, not a special machine.</td></tr>
+        <tr><td>NAS</td><td>Network Attached Storage — the always-on warehouse with big disks.</td></tr>
+        <tr><td>RAID 5</td><td>Spreading data across several drives so one can die without losing anything. Still not a backup!</td></tr>
+        <tr><td>Router</td><td>The front gate: connects your home devices to the internet.</td></tr>
+        <tr><td>CGNAT</td><td>Your ISP shares one public address with many homes, so strangers can't start a conversation with you.</td></tr>
+        <tr><td>Tailscale / WireGuard</td><td>A secret, encrypted tunnel that lets your own devices reach home from anywhere.</td></tr>
+        <tr><td>Container</td><td>A pre-packed app in its own box with all its ingredients, so it runs the same everywhere.</td></tr>
+        <tr><td>DNS</td><td>The internet's phonebook: turns names like <code>plex.home</code> into number addresses.</td></tr>
+        <tr><td>Backup</td><td>A separate copy you have actually tested restoring from.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>Your homelab is a tiny internet company: a warehouse NAS, a workshop desktop, a front-gate router, and a secret tunnel called Tailscale. The warehouse stores and answers quietly; the workshop does the heavy lifting; backups are the separate safe copies that let you rebuild after a bad day.</p>
+    <div class="row">
+      <span class="pill">🗄️ Warehouse</span>
+      <span class="pill">🛠️ Workshop</span>
+      <span class="pill">🚪 Front gate</span>
+      <span class="pill">🕳️ Secret tunnel</span>
+      <span class="pill">🧰 Safe copies</span>
+    </div>
+  </div>
+
+  <div class="nextprev">
+    <a href="index.html">← Home</a>
+    <a href="lab-map.html">Next: Read the Lab Map →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

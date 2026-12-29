@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homelab From Scratch — Explained with Pictures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  header.hero { text-align: center; padding: 28px 16px 30px; }
+  .hero h1 {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.4rem); margin: 0 0 8px; color: var(--indigo-dark);
+    letter-spacing: -0.5px;
+  }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.3rem); color: var(--muted); margin: 0 auto; max-width: 640px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a {
+    text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark);
+    background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px;
+  }
+  .topnav a:hover { background: #1e1b4b; }
+  section.card {
+    background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px;
+    margin: 28px 0; border: 3px solid #1e293b;
+    box-shadow: 0 10px 30px #1e293b14, 0 2px 0 #1e293b0a;
+  }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; font-family: 'Fredoka', sans-serif;
+    font-size: 1.4rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81;
+  }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.45rem, 3vw, 2rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.12rem; color: var(--muted); margin: 8px 0 20px; }
+  .diagram { margin: 0; }
+  .diagram svg { width: 100%; height: auto; display: block; border-radius: 20px; }
+  figcaption { text-align: center; font-size: .98rem; color: var(--muted); margin-top: 12px; font-style: italic; }
+
+  .startgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .startcard {
+    display: block; text-decoration: none; color: inherit; background: #16233a;
+    border: 3px solid #263449; border-radius: 22px; padding: 20px 18px; transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .startcard:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 10px 18px #00000066; }
+  .startcard .icon { font-size: 2.3rem; line-height: 1.1; display: block; margin-bottom: 6px; }
+  .startcard h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 4px; font-size: 1.15rem; color: var(--indigo-dark); }
+  .startcard p { margin: 0; font-size: .95rem; color: var(--muted); }
+  .startcard .step { display: inline-block; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: #4f46e5; border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+  .startcard:nth-child(1) { border-color: #3730a3; background: #1e1b4b; }
+  .startcard:nth-child(2) { border-color: #78350f; background: #2a1f0a; }
+  .startcard:nth-child(3) { border-color: #166534; background: #0d2818; }
+
+  table.path { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: .98rem; }
+  table.path th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; font-size: .95rem; }
+  table.path td { background: #16233a; padding: 12px 14px; vertical-align: top; }
+  table.path tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; }
+  table.path tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+  .tag { display: inline-block; font-size: .75rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .tag.ready { background: #14532d; color: #86efac; }
+  .tag.soon { background: #334155; color: #cbd5e1; }
+  table.path a { color: var(--indigo); font-weight: 800; }
+
+  .projgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .proj {
+    background: #16233a; border: 3px solid #263449; border-radius: 20px; padding: 18px;
+  }
+  .proj h3 { font-family: 'Fredoka', sans-serif; margin: 0 0 6px; color: var(--indigo-dark); font-size: 1.08rem; }
+  .proj p { margin: 0 0 10px; font-size: .95rem; color: var(--muted); }
+  .proj .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .proj .meta span { font-size: .78rem; font-weight: 800; border-radius: 999px; padding: 2px 10px; background: #1e1b4b; color: var(--indigo-dark); }
+  .proj a { color: var(--indigo); font-weight: 800; text-decoration: none; }
+
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .pillrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .pillrow a {
+    background: #1e1b4b; border: 2px solid #3730a3; color: var(--indigo-dark);
+    border-radius: 999px; padding: 8px 16px; font-weight: 800; text-decoration: none; font-size: .93rem;
+  }
+  .takeaway { margin-top: 34px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 28px; padding: 28px 30px; text-align: center; box-shadow: 0 12px 30px #4f46e533; }
+  .takeaway h2 { font-family: 'Fredoka', sans-serif; margin: 0 0 8px; font-size: 1.7rem; }
+  .takeaway p { margin: 0 auto; max-width: 640px; font-size: 1.08rem; opacity: .95; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+  footer a { color: var(--indigo); font-weight: 700; }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .pipe-dash { stroke-dasharray: 14 14; animation: dashmove 1.2s linear infinite; }
+  @keyframes dashmove { to { stroke-dashoffset: -28; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="index.html">🏠 Home</a>
+    <a href="start-here.html">📍 Start Here</a>
+    <a href="lab-map.html">🗺️ Lab Map</a>
+    <a href="lessons/00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="projects/00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">🏠</span> Homelab From Scratch</h1>
+    <p class="sub">A picture-first guide to understanding, fixing, and growing your own home server — explained as if you've never heard any of these words before.</p>
+  </header>
+
+  <!-- ================= START HERE ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🚀</div><h2>Start Here in Three Clicks</h2></div>
+    <p class="lead">No prior knowledge needed. Each step takes about ten minutes and ends with something you can actually see working on your own hardware.</p>
+    <div class="startgrid">
+      <a class="startcard" href="start-here.html">
+        <span class="step">Step 1</span>
+        <span class="icon">📍</span>
+        <h3>You Are Here</h3>
+        <p>Your whole lab in plain words: which box does what, and why it was built that way.</p>
+      </a>
+      <a class="startcard" href="lab-map.html">
+        <span class="step">Step 2</span>
+        <span class="icon">🗺️</span>
+        <h3>Read the Map</h3>
+        <p>One big picture of every computer, cable, tunnel, and backup in your house.</p>
+      </a>
+      <a class="startcard" href="lessons/00-what-is-a-homelab.html">
+        <span class="step">Step 3</span>
+        <span class="icon">📘</span>
+        <h3>Lesson 0</h3>
+        <p>What a homelab, a server, and a container really are — starting from zero.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= THE PATH ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🧭</div><h2>The Learning Path</h2></div>
+    <p class="lead">Every lesson follows the same rhythm: a plain-English story with pictures, then the real words, then a short video, then a safe hands-on task on your own lab.</p>
+    <table class="path">
+      <thead><tr><th>Stage</th><th>What you'll understand</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>📍 Orientation</td>
+          <td><a href="start-here.html">You Are Here</a> + <a href="lab-map.html">Lab Map</a></td>
+          <td><span class="tag ready">Ready</span></td>
+        </tr>
+        <tr>
+          <td>0. Ground Zero</td>
+          <td>
+            <a href="lessons/00-what-is-a-homelab.html">What is a homelab?</a> ·
+            <a href="lessons/01-ips-subnets-ports.html">IPs, subnets &amp; ports</a> ·
+            <a href="lessons/02-dns-adguard.html">DNS &amp; AdGuard</a>
+          </td>
+          <td><span class="tag ready">3 lessons ready</span></td>
+        </tr>
+        <tr>
+          <td>1. Containers</td>
+          <td>Images vs containers, volumes, env files, Compose profiles</td>
+          <td><span class="tag soon">Next up</span></td>
+        </tr>
+        <tr>
+          <td>2. Storage</td>
+          <td>RAID isn't backup, CIFS vs NFS, hardlinks vs symlinks</td>
+          <td><span class="tag soon">Planned</span></td>
+        </tr>
+        <tr>
+          <td>3. Remote Access</td>
+          <td>CGNAT, WireGuard &amp; Tailscale, kill switches, Tailscale Serve</td>
+          <td><span class="tag soon">Planned</span></td>
+        </tr>
+        <tr>
+          <td>4. Backups</td>
+          <td>3-2-1, snapshots vs dumps, retention, restore drills</td>
+          <td><span class="tag soon">Planned</span></td>
+        </tr>
+        <tr>
+          <td>5. Automation</td>
+          <td>Timers, watchdogs, SMART monitoring, phone alerts</td>
+          <td><span class="tag soon">Planned</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout green">
+      <strong>Already know networking or Docker?</strong> Skip ahead: each page is self-contained, and the <a href="videos.html">video index</a> works as a quick refresher.
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">🛠️</div><h2>Projects to Do on Your Lab</h2></div>
+    <p class="lead">Learn by changing something real. Each project is free or cheap, reversible, and ends with a "done when" check.</p>
+    <div class="projgrid">
+      <div class="proj">
+        <div class="meta"><span>Ready</span><span>Free</span><span>~1 hour</span></div>
+        <h3>First Week Fixes</h3>
+        <p>Five small safety and hygiene fixes: missing backup, loose file permissions, hardcoded addresses, download folders, and a disaster checklist.</p>
+        <a href="projects/00-first-week-fixes.html">Open project →</a>
+      </div>
+      <div class="proj">
+        <div class="meta"><span>Next</span><span>Free</span><span>~2 hours</span></div>
+        <h3>Restore Drill</h3>
+        <p>Prove your backups actually restore by rebuilding one service in a scratch container.</p>
+        <a href="projects/00-first-week-fixes.html#fix-5">Preview in Fix 5 →</a>
+      </div>
+      <div class="proj">
+        <div class="meta"><span>Planned</span><span>$0–7/mo</span><span>Weekend</span></div>
+        <h3>Cheap Offsite Backup</h3>
+        <p>Copy only your irreplaceable data (configs, passwords, photos database) off-site without a second NAS.</p>
+        <a href="videos.html">Watch a primer →</a>
+      </div>
+      <div class="proj">
+        <div class="meta"><span>Planned</span><span>~$55–70</span><span>Weekend</span></div>
+        <h3>Double Your NAS Speed</h3>
+        <p>A cheap 2.5 GbE switch and adapter to make backups and file copies twice as fast.</p>
+        <a href="lab-map.html">Why the NAS is slow →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">📖</div><h2>How This Repo Is Built</h2></div>
+    <p class="lead">Open-source, offline-friendly, and safe to publish.</p>
+    <div class="startgrid">
+      <div class="startcard" style="cursor:default">
+        <span class="icon">🎨</span>
+        <h3>Pictures First</h3>
+        <p>Every page is a single self-contained HTML file with inline SVG diagrams, friendly analogies, a Word Decoder, and a one-breath summary.</p>
+      </div>
+      <div class="startcard" style="cursor:default">
+        <span class="icon">🔒</span>
+        <h3>Sanitized by Default</h3>
+        <p>Real addresses, hostnames, tokens, and secrets are replaced with <code>&lt;PLACEHOLDERS&gt;</code>. Your private lab stays private.</p>
+      </div>
+      <div class="startcard" style="cursor:default">
+        <span class="icon">▶️</span>
+        <h3>Videos with a Purpose</h3>
+        <p>Every video is verified before it ships and paired with a "watch for" note so you know what to look for.</p>
+      </div>
+    </div>
+    <div class="pillrow">
+      <a href="https://github.com/mightyman007/homelab-from-scratch">⭐ GitHub</a>
+      <a href="README.md">README</a>
+      <a href="LICENSE">MIT License</a>
+    </div>
+  </section>
+
+  <div class="takeaway">
+    <h2>The Whole Thing in One Breath</h2>
+    <p>A homelab is just your own little internet: computers you own running services you use. Learn one picture at a time, touch only what you understand, and back everything up before you get clever.</p>
+  </div>
+
+  <footer>
+    Built from a real, battle-tested homelab — <a href="https://github.com/mightyman007/homelab-from-scratch">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>

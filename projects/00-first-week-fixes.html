@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 00 — First Week Fixes on Your Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo: #818cf8; --indigo-dark: #c7d2fe; --amber: #fbbf24;
+    --pink: #f472b6; --green: #4ade80; --purple: #a78bfa;
+    --ink: #e2e8f0; --muted: #94a3b8; --card: #111c2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); line-height: 1.6;
+    font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fde68a12 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #a5f3fc12 0, transparent 35%),
+      radial-gradient(circle at 50% 100%, #fbcfe812 0, transparent 40%),
+      #0b1220;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  .topnav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .topnav a { text-decoration: none; font-weight: 800; font-size: .9rem; color: var(--indigo-dark); background: #111c2ecc; border: 2px solid #3730a3; border-radius: 999px; padding: 6px 14px; }
+  .topnav a:hover { background: #1e1b4b; }
+  header.hero { text-align: center; padding: 28px 16px 36px; }
+  .hero h1 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 8px; color: var(--indigo-dark); letter-spacing: -0.5px; }
+  .hero h1 .emoji { display: inline-block; animation: wiggle 2.4s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(8deg) scale(1.12); } }
+  .hero p.sub { font-size: clamp(1.05rem, 2.2vw, 1.25rem); color: var(--muted); margin: 0 auto; max-width: 680px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .hero .meta span { background: #1e1b4b; border: 2px solid #3730a3; color: var(--indigo-dark); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: .9rem; }
+
+  section.card { background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 40px) 34px; margin: 28px 0; border: 3px solid #1e293b; box-shadow: 0 10px 30px #00000066, 0 2px 0 #00000044; }
+  .section-head { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .badge { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: 'Fredoka', sans-serif; font-size: 1.3rem; color: #fff; background: #4f46e5; box-shadow: 0 4px 0 #312e81; }
+  section.card h2 { font-family: 'Fredoka', 'Nunito', sans-serif; font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0; color: var(--indigo-dark); }
+  section.card p.lead { font-size: 1.1rem; color: var(--muted); margin: 8px 0 16px; }
+  h3.subh { font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: var(--indigo-dark); margin: 20px 0 6px; }
+  .lab-box { background: #060b14; color: #e2e8f0; border: 2px solid #1e293b; border-radius: 18px; padding: 16px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88rem; overflow-x: auto; line-height: 1.6; margin: 10px 0 0; }
+  .lab-box .c { color: #94a3b8; }
+  .todo { list-style: none; padding: 0; margin: 12px 0 0; }
+  .todo li { padding: 6px 0 6px 30px; position: relative; }
+  .todo li::before { content: "☐"; position: absolute; left: 4px; font-size: 1.15rem; color: var(--indigo); }
+  .callout { background: #2a1f0a; border: 3px solid #78350f; border-radius: 18px; padding: 14px 18px; margin: 16px 0 0; }
+  .callout.green { background: #0d2818; border-color: #166534; }
+  .callout.red { background: #2a1215; border-color: #7f1d1d; }
+  table.glossary { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: .98rem; }
+  table.glossary th { text-align: left; font-family: 'Fredoka', sans-serif; color: var(--indigo-dark); padding: 0 12px 4px; }
+  table.glossary td { background: #16233a; padding: 12px 14px; }
+  table.glossary tr td:first-child { border-radius: 14px 0 0 14px; font-weight: 800; white-space: nowrap; }
+  table.glossary tr td:last-child { border-radius: 0 14px 14px 0; color: var(--muted); }
+  .nextprev { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .nextprev a { text-decoration: none; font-weight: 800; color: var(--indigo-dark); background: #16233a; border: 2px solid #3730a3; border-radius: 16px; padding: 10px 16px; }
+  footer { text-align: center; color: #94a3b8; font-size: .9rem; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="../index.html">🏠 Home</a>
+    <a href="../start-here.html">📍 Start Here</a>
+    <a href="../lab-map.html">🗺️ Lab Map</a>
+    <a href="../lessons/00-what-is-a-homelab.html">📚 Lessons</a>
+    <a href="00-first-week-fixes.html">🛠️ Projects</a>
+    <a href="../videos.html">▶️ Videos</a>
+  </nav>
+
+  <header class="hero">
+    <h1><span class="emoji">🛠️</span> Project 00: First Week Fixes</h1>
+    <p class="sub">Five small, safe, free improvements for a real homelab — the kind that quietly prevent bad days. Each one has a "find it, do it, prove it, undo it" recipe.</p>
+    <div class="meta"><span>💰 Free</span><span>⏱️ ~1 hour total</span><span>🔁 Reversible</span></div>
+  </header>
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">📋</div><h2>The Five Fixes at a Glance</h2></div>
+    <table class="glossary">
+      <thead><tr><th>#</th><th>Fix</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Back up one forgotten service</td><td>A config with no backup is one disk failure away from a rebuild.</td></tr>
+        <tr><td>2</td><td>Tighten secret file permissions</td><td>Secret files readable by every user on the box are an easy win.</td></tr>
+        <tr><td>3</td><td>Use names, not hardcoded tunnel IPs</td><td>Tunnel addresses can change — names keep working.</td></tr>
+        <tr><td>4</td><td>Separate downloads from the library</td><td>Keeps imports clean and stops endless rescans.</td></tr>
+        <tr><td>5</td><td>Write a one-page disaster checklist</td><td>At 2 a.m. you want steps, not memory.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Before you start:</strong> these recipes use <code>&lt;PLACEHOLDERS&gt;</code>. Replace them with your own values, and make a quick snapshot or backup of the config you're about to touch. Every fix has a rollback line.
+    </div>
+  </section>
+
+  <!-- ================= FIX 1 ================= -->
+  <section class="card" id="fix-1">
+    <div class="section-head"><div class="badge">1</div><h2>Back Up One Forgotten Service 💾</h2></div>
+    <p class="lead"><strong>The gap:</strong> a service runs in Docker on the NAS and stores its config in a folder — but no backup job ever copies that folder. When the container is upgraded, it only survives because the old volume stayed put. That's luck, not a backup.</p>
+    <h3 class="subh">Find the data folder</h3>
+    <pre class="lab-box"><span class="c"># See which host folders a container mounts</span>
+docker inspect &lt;CONTAINER_NAME&gt; \
+  --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}'
+
+<span class="c"># Look at the container's compose file for a volumes: section</span>
+docker compose -f &lt;COMPOSE_FILE&gt; config | grep -A3 volumes</pre>
+    <h3 class="subh">Do it</h3>
+    <pre class="lab-box"><span class="c"># Quick one-off copy as a safety net (is the app data small? stop it briefly or use a tool that supports live copies)</span>
+tar -czf /path/to/backups/&lt;service&gt;-$(date +%F).tar.gz -C /path/to/config &lt;service&gt;
+
+<span class="c"># Then add that folder to whichever scheduled backup job you already run</span>
+<span class="c"># (Kopia snapshot, weekly recovery bundle, or a simple daily tar + keep-last-N loop)</span></pre>
+    <ul class="todo">
+      <li>Done when: a dated archive exists <em>and</em> the scheduled job's next run includes the new folder.</li>
+      <li>Done when: you actually restore that archive into a scratch directory and open one config file from it.</li>
+    </ul>
+    <div class="callout green"><strong>Rollback:</strong> delete the new archive and remove the added path from the backup job. Nothing else changed.</div>
+  </section>
+
+  <!-- ================= FIX 2 ================= -->
+  <section class="card" id="fix-2">
+    <div class="section-head"><div class="badge">2</div><h2>Tighten Secret File Permissions 🔐</h2></div>
+    <p class="lead"><strong>The gap:</strong> environment files hold passwords, API keys, and tokens. A file with mode <code>755</code> means "any user on this machine can read me." The safe default for a secrets file is <code>600</code> — owner can read and write, nobody else can even look.</p>
+    <h3 class="subh">Find loose files (read-only audit)</h3>
+    <pre class="lab-box"><span class="c"># List permissions for env files in your lab folders</span>
+ls -la /path/to/stacks/*/.env
+
+<span class="c"># Or scan for world-readable .env files in one go</span>
+find /path/to/stacks -name '.env' -perm /o+r -printf '%m %p\n'</pre>
+    <h3 class="subh">Do it</h3>
+    <pre class="lab-box"><span class="c"># Tighten one file</span>
+chmod 600 /path/to/stacks/&lt;service&gt;/.env
+
+<span class="c"># Verify</span>
+stat -c '%a %n' /path/to/stacks/&lt;service&gt;/.env   <span class="c"># expect: 600 ...</span>
+
+<span class="c"># Also confirm no secrets were accidentally committed in git</span>
+git -C /path/to/repo ls-files | grep -i env</pre>
+    <ul class="todo">
+      <li>Done when: every <code>.env</code> reports <code>600</code> and the affected container still starts and works afterward.</li>
+      <li>Note: if a container runs as a non-root user and needs group access, use <code>640</code> with the right group owner instead of <code>600</code>.</li>
+    </ul>
+    <div class="callout red"><strong>Careful:</strong> don't paste secret file contents into chats, tickets, screenshots, or this repo. You only need the permission mode and the file path.</div>
+    <div class="callout green"><strong>Rollback:</strong> <code>chmod 644</code> if something actually needs broader read access — but then fix ownership instead.</div>
+  </section>
+
+  <!-- ================= FIX 3 ================= -->
+  <section class="card" id="fix-3">
+    <div class="section-head"><div class="badge">3</div><h2>Use Names, Not Hardcoded Tunnel IPs 🏷️</h2></div>
+    <p class="lead"><strong>The gap:</strong> a tunnel address like <code>100.x.x.x</code> is assigned by Tailscale and can change (it has changed once already in this lab). Any URL, bookmark, or config that hardcodes it breaks the day it changes.</p>
+    <h3 class="subh">Find hardcoded tunnel addresses</h3>
+    <pre class="lab-box"><span class="c"># What's the current tailnet address and name of this box?</span>
+tailscale status
+
+<span class="c"># Search your stacks and scripts for the raw 100.x address</span>
+grep -rn '100\.[0-9]\+\.[0-9]\+\.[0-9]\+' /path/to/stacks /path/to/scripts 2>/dev/null</pre>
+    <h3 class="subh">Do it</h3>
+    <pre class="lab-box"><span class="c"># Client-side URLs: use the MagicDNS name instead of the raw IP</span>
+<span class="c">#   before: http://100.x.x.x:&lt;PORT&gt;</span>
+<span class="c">#   after:  http://&lt;nas-hostname&gt;.&lt;tailnet&gt;.ts.net:&lt;PORT&gt;</span>
+
+<span class="c"># Server-side bind addresses (like a DNS listener) must still be IPs.</span>
+<span class="c"># Make the change auditable: grep for the IP, and have a health check that</span>
+<span class="c"># compares "tailscale ip -4" with the bind address so you notice churn fast.</span>
+tailscale ip -4</pre>
+    <ul class="todo">
+      <li>Done when: every <em>client</em> URL you use uses a name, not <code>100.x</code>.</li>
+      <li>Done when: any <em>server</em> config that still needs an IP has a note next to it saying how to update it (and a check you can run after waking the box).</li>
+    </ul>
+    <div class="callout"><strong>Why not change bind addresses to names?</strong> Binding a service to a name requires the name to resolve before the service starts — a chicken-and-egg problem at boot. For bindings, IPs are correct; for humans and clients, names win.</div>
+    <div class="callout green"><strong>Rollback:</strong> put the old IP back in the one URL you changed.</div>
+  </section>
+
+  <!-- ================= FIX 4 ================= -->
+  <section class="card" id="fix-4">
+    <div class="section-head"><div class="badge">4</div><h2>Separate Downloads from the Library 📥</h2></div>
+    <p class="lead"><strong>The gap:</strong> a library manager (like Radarr) downloads new files directly into a folder it manages as part of the library. The app then sees half-finished downloads, rescans constantly, and imports can fail or duplicate files.</p>
+    <h3 class="subh">The clean layout</h3>
+    <pre class="lab-box"><span class="c"># inside the container, everything lives under /data (one mount for both):</span>
+/data
+├── downloads/          <span class="c"># torrent client writes here only</span>
+│   ├── complete/
+│   └── incomplete/
+└── media/              <span class="c"># the library app manages this folder only</span>
+    ├── movies/
+    └── tv/</pre>
+    <h3 class="subh">Do it</h3>
+    <pre class="lab-box"><span class="c"># 1. In the download client: point "save path" at /data/downloads</span>
+<span class="c">#    (make sure both containers mount the SAME host folder to /data)</span>
+
+<span class="c"># 2. In the library manager: set the root folder to /data/media/movies</span>
+<span class="c">#    and the download handoff path to /data/downloads</span>
+
+<span class="c"># 3. Move existing stray files into /data/media/... then rescan</span>
+<span class="c"># 4. Verify the next download: it lands in downloads/, then gets</span>
+<span class="c">#    imported (hardlinked or moved) into media/ automatically.</span></pre>
+    <ul class="todo">
+      <li>Done when: a test download lands in <code>/data/downloads</code>, then appears in the library folder without being listed twice.</li>
+    </ul>
+    <div class="callout"><strong>Hardlinks note:</strong> hardlinks only work within the same filesystem. If the download folder and media folder are on different mounts (or a CIFS mount that doesn't support them well), files get copied instead of instantly linked.</div>
+    <div class="callout green"><strong>Rollback:</strong> point both folders back to their old paths and rescan.</div>
+  </section>
+
+  <!-- ================= FIX 5 ================= -->
+  <section class="card" id="fix-5">
+    <div class="section-head"><div class="badge">5</div><h2>Write a One-Page Disaster Checklist 📝</h2></div>
+    <p class="lead"><strong>The gap:</strong> eight different backup jobs exist — but if something breaks at 2 a.m., you need to know <em>which copy to use first</em>. A one-page runbook turns backups into a recovery.</p>
+    <h3 class="subh">Fill this template in (placeholders in angle brackets)</h3>
+    <pre class="lab-box"># Disaster checklist — &lt;your lab&gt;
+
+## If the NAS dies
+1. Don't wipe the drives. Note what's still reachable.
+2. Where the copies are: &lt;backup folder paths&gt;
+3. Restore order: 1) DNS + tunnel  2) password vault  3) files
+4. The exact restore command: &lt;command&gt;
+5. Who/what alerts me: &lt;alert channel&gt;
+
+## If the desktop dies
+1. Rebuild the OS. Install Docker + Compose.
+2. Clone the recovery bundle: &lt;where the config bundle lives&gt;
+3. Restore secrets: &lt;where env files are kept&gt;
+4. Start stacks in this order: &lt;names&gt;
+5. Health check: &lt;the one URL or command to confirm it's back&gt;
+
+## Test schedule
+- Restore one service every &lt;month / quarter&gt;.
+- Last tested: &lt;date&gt;  Result: &lt;pass/fail&gt;  Time taken: &lt;minutes&gt;</pre>
+    <ul class="todo">
+      <li>Done when: the checklist fits on one page and you can follow it to restore <em>one</em> service into a scratch container.</li>
+      <li>Done when: you've written today's date and "pass" on the test line — a backup you've restored from is a backup; the rest are hopes.</li>
+    </ul>
+    <div class="callout green"><strong>Rollback:</strong> none needed — this is just a document. Keep it where you can read it when the network is down (phone note, printed copy, or repo README).</div>
+  </section>
+
+  <!-- ================= DONE ================= -->
+  <section class="card">
+    <div class="section-head"><div class="badge">✅</div><h2>You're Done When…</h2></div>
+    <ul class="todo">
+      <li>Fix 1: a new dated backup exists and a scheduled job includes it.</li>
+      <li>Fix 2: every secret <code>.env</code> is mode <code>600</code> and services still run.</li>
+      <li>Fix 3: client URLs use names; bind configs have an update note.</li>
+      <li>Fix 4: a test download lands in downloads/ and imports cleanly.</li>
+      <li>Fix 5: the one-page checklist exists and one restore has been tested.</li>
+    </ul>
+  </section>
+
+  <div class="nextprev">
+    <a href="../lessons/02-dns-adguard.html">← Lesson 2: DNS &amp; AdGuard</a>
+    <a href="../videos.html">Next: Video Library →</a>
+  </div>
+
+  <footer>
+    Homelab From Scratch · <a href="https://github.com/mightyman007/homelab-from-scratch" style="color:var(--indigo);font-weight:700">mightyman007/homelab-from-scratch</a> · MIT License
+  </footer>
+</div>
+</body>
+</html>
